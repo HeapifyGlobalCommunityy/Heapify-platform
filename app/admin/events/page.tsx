@@ -21,11 +21,10 @@ export default async function AdminEventsPage() {
   ];
 
   return (
-    <SectionWrapper
-      eyebrow="Admin / Events"
+    <SectionWrapper page
       title="Events Management"
       description="Review the community calendar, monitor registrations, and keep event status accurate."
-      className="pt-36 pb-20"
+      className="pb-20"
     >
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link href="/admin" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
@@ -34,7 +33,7 @@ export default async function AdminEventsPage() {
         </Link>
         <Link
           href="/admin/events/new"
-          className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3 text-xs font-medium text-white transition-all hover:-translate-y-0.5 hover:bg-[#ea6a0e]"
+          className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3 text-xs font-medium text-foreground transition-all hover:bg-primary-hover"
         >
           <Plus className="h-4 w-4" />
           Create event
@@ -43,10 +42,10 @@ export default async function AdminEventsPage() {
 
       <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map(({ label, value, icon: Icon }) => (
-          <div key={label} className="rounded-[1.5rem] border border-glass-border bg-glass-bg p-5 backdrop-blur-xl">
+          <div key={label} className="rounded-xl border border-border bg-card p-5">
             <div className="flex items-center justify-between gap-4">
-              <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{label}</p>
-              <Icon className="h-4 w-4 text-primary" />
+              <p className="text-xs text-muted-foreground">{label}</p>
+              <Icon className="h-4 w-4 text-primary-ink" />
             </div>
             <p className="mt-3 font-display text-3xl font-semibold">{value.toLocaleString()}</p>
           </div>
@@ -54,7 +53,7 @@ export default async function AdminEventsPage() {
       </div>
 
       {events.length === 0 ? (
-        <div className="rounded-2xl border border-glass-border bg-glass-bg p-10 text-center text-sm text-muted-foreground">
+        <div className="rounded-xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">
           No events have been created yet.
         </div>
       ) : (

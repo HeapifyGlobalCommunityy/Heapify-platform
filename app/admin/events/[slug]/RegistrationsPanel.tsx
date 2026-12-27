@@ -48,7 +48,7 @@ export function RegistrationsPanel({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 rounded-2xl border border-glass-border bg-glass-bg p-4 backdrop-blur-xl md:flex-row md:items-center">
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 md:flex-row md:items-center">
         <label className="flex flex-1 items-center gap-2 rounded-xl border border-border bg-background/50 px-3 text-sm">
           <Search className="h-4 w-4 text-muted-foreground" />
           <input
@@ -74,9 +74,9 @@ export function RegistrationsPanel({
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-[1.5rem] border border-glass-border bg-glass-bg backdrop-blur-xl">
+      <div className="overflow-x-auto rounded-xl border border-border bg-card">
         <table className="w-full min-w-[820px] text-left text-sm">
-          <thead className="border-b border-border text-xs uppercase tracking-[0.16em] text-muted-foreground">
+          <thead className="border-b border-border text-xs text-muted-foreground">
             <tr>
               <th className="px-5 py-4">Attendee</th>
               <th className="px-5 py-4">Contact</th>
@@ -94,7 +94,7 @@ export function RegistrationsPanel({
                 <tr key={registration.id} className="align-top transition-colors hover:bg-muted/30">
                   <td className="px-5 py-5">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-xs font-semibold text-primary">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-xs font-semibold text-primary-ink">
                         {(registration.attendee?.full_name ?? registration.full_name ?? "?").charAt(0).toUpperCase()}
                       </div>
                       <div>
@@ -110,7 +110,7 @@ export function RegistrationsPanel({
                   <td className="px-5 py-5">
                     <a
                       href={`mailto:${registration.email ?? ""}`}
-                      className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary"
+                      className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary-ink"
                     >
                       <Mail className="h-3.5 w-3.5" />
                       {registration.email ?? "-"}

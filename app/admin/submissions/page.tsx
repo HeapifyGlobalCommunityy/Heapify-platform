@@ -11,11 +11,10 @@ export default async function AdminSubmissionsPage() {
   const submissions = await getAdminSubmissions();
 
   return (
-    <SectionWrapper
-      eyebrow="Admin"
+    <SectionWrapper page
       title="Submissions"
       description="Review community inquiries and applications submitted through Heapify forms."
-      className="pt-36 pb-20"
+      className="pb-20"
     >
       <Link
         href="/admin"
@@ -26,7 +25,7 @@ export default async function AdminSubmissionsPage() {
       </Link>
 
       {submissions.length === 0 ? (
-        <div className="rounded-2xl border border-glass-border bg-glass-bg p-8 text-center text-sm text-muted-foreground">
+        <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
           No submissions yet.
         </div>
       ) : (
