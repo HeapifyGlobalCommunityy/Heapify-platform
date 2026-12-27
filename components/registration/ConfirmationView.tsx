@@ -26,7 +26,7 @@ export default function ConfirmationView({ event, isTeamEvent, teamName, totalMe
           You&apos;re registered
         </h1>
         <p className="mt-2 text-sm text-muted-foreground max-w-sm">
-          A confirmation has been sent to your email. We&apos;ll follow up with next steps closer to the event.
+          Your registration is saved. You can find this event on your dashboard any time.
         </p>
 
         <div className="mt-8 w-full rounded-xl border border-border bg-card p-5 text-left space-y-3">
