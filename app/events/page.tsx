@@ -14,9 +14,9 @@
 
 export const revalidate = 60;
 
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import { getEvents } from "@/lib/supabase/queries";
 import { EventsExplorer, SectionWrapper } from "@/components/site/ui";
-import { ParallaxDolphinWatermark } from "@/components/site/scroll-decorations";
 
 // Helper to format database category enum value to UI label
 function formatCategory(category: string): string {
@@ -51,6 +51,7 @@ function computeEventStatus(db_status: string, start_at: string, end_at: string 
 // Helper to extract date (e.g., "12 Jul 2026")
 function formatEventDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString("en-US", {
+    timeZone: SITE_TIME_ZONE,
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -59,11 +60,12 @@ function formatEventDate(dateStr: string): string {
 
 // Helper to extract time (e.g., "6:00 PM")
 function formatEventTime(dateStr: string): string {
-  return new Date(dateStr).toLocaleTimeString("en-US", {
+  return `${new Date(dateStr).toLocaleTimeString("en-US", {
+    timeZone: SITE_TIME_ZONE,
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
-  });
+  })} IST`;
 }
 
 type MappedEvent = {
@@ -85,12 +87,12 @@ export default async function EventsPage() {
   if (error || !dbEvents) {
     console.error("[EventsPage] error loading events:", error?.message);
     return (
-      <SectionWrapper
-        title="Events & Experiences"
-        description="Join sessions, workshops, and flagship community events happening globally."
-        className="pt-40 pb-12"
+      <SectionWrapper page
+        title="Events"
+        description="Hackathons, workshops, and talks run by the community, for the community."
+        className="pb-12"
       >
-        <div className="rounded-2xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">
+        <div className="rounded-xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">
           {error?.message ?? "Service temporarily unavailable. Please try again later."}
         </div>
       </SectionWrapper>
@@ -141,7 +143,7 @@ export default async function EventsPage() {
     .filter((e) => e.isPast)
     .map(stripTemporalFlag);
 
-  // Build category list from active events only — keeps filter relevant
+  // Build category list from active events only - keeps filter relevant
   const dynamicCategories: string[] = [
     "All",
     ...Array.from(new Set(activeEvents.map((e: { category: string }) => e.category))) as string[],
@@ -149,26 +151,11 @@ export default async function EventsPage() {
 
   return (
     <div className="relative overflow-hidden">
-      {/* Background dolphin watermarks */}
-      <ParallaxDolphinWatermark
-        className="absolute -right-8 sm:right-6 top-32 w-36 h-36 sm:w-48 sm:h-48 opacity-[0.08] mix-blend-multiply"
-        speed={30}
-        direction="down"
-        initialRotate={18}
-        flip={true}
-      />
-      <ParallaxDolphinWatermark
-        className="absolute -left-10 sm:left-6 top-[55%] w-40 h-40 sm:w-52 sm:h-52 opacity-[0.07] mix-blend-multiply"
-        speed={40}
-        direction="up"
-        initialRotate={-16}
-      />
 
-      <SectionWrapper
-        eyebrow="Events"
-        title="Events & Experiences"
-        description="Join sessions, workshops, and flagship community events happening globally."
-        className="pt-28 sm:pt-36 pb-20"
+      <SectionWrapper page
+        title="Events"
+        description="Hackathons, workshops, and talks run by the community, for the community."
+        className="pb-20"
       >
         <EventsExplorer
           events={activeEvents}

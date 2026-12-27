@@ -93,14 +93,14 @@ export default function DynamicForm({ formType, config }: Props) {
   // ── Success confirmation ──────────────────────────────────────────────────
   if (submitted) {
     return (
-      <div className="rounded-[1.75rem] border border-primary/30 bg-primary/5 p-10 text-center space-y-4 animate-fade-in">
-        <CheckCircle className="mx-auto h-10 w-10 text-primary" />
+      <div className="rounded-xl border border-primary/30 bg-primary/5 p-10 text-center space-y-4 animate-fade-in">
+        <CheckCircle className="mx-auto h-10 w-10 text-primary-ink" />
         <h2 className="font-display text-2xl font-semibold tracking-tight">
           Submission Received
         </h2>
         <p className="text-sm text-muted-foreground leading-7 max-w-md mx-auto">
           Your <span className="text-foreground font-medium capitalize">{formType.replace(/_/g, " ")}</span> submission
-          is currently pending review. We will reach out to you shortly — keep
+          is currently pending review. We will reach out to you shortly - keep
           an eye on your inbox.
         </p>
       </div>
@@ -112,7 +112,7 @@ export default function DynamicForm({ formType, config }: Props) {
     <form onSubmit={handleSubmit} noValidate className="space-y-7">
       {/* Global error banner */}
       {globalError && (
-        <div className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+        <div className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{globalError}</span>
         </div>
@@ -121,9 +121,9 @@ export default function DynamicForm({ formType, config }: Props) {
       {config.fields.map((field) => {
         const error = fieldErrors[field.name];
         const baseInputClass = cn(
-          "w-full rounded-xl border bg-glass-bg px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors backdrop-blur-sm",
+          "w-full rounded-xl border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors",
           "focus:ring-2 focus:ring-primary/40",
-          error ? "border-red-500/60" : "border-glass-border focus:border-primary/60"
+          error ? "border-red-500/60" : "border-border focus:border-primary/60"
         );
 
         return (
@@ -134,7 +134,7 @@ export default function DynamicForm({ formType, config }: Props) {
             >
               {field.label}
               {field.required && (
-                <span className="ml-1 text-primary" aria-hidden>*</span>
+                <span className="ml-1 text-primary-ink" aria-hidden>*</span>
               )}
             </label>
 
@@ -189,7 +189,7 @@ export default function DynamicForm({ formType, config }: Props) {
                 className={cn(baseInputClass, "cursor-pointer")}
               >
                 <option value="" disabled className="bg-background text-foreground">
-                  — Select one —
+                  - Select one -
                 </option>
                 {field.options?.map((opt) => (
                   <option key={optionValue(opt)} value={optionValue(opt)} className="bg-background text-foreground">
@@ -204,7 +204,7 @@ export default function DynamicForm({ formType, config }: Props) {
               <div
                 className={cn(
                   "rounded-xl border p-4 space-y-2",
-                  error ? "border-red-500/60" : "border-glass-border"
+                  error ? "border-red-500/60" : "border-border"
                 )}
               >
                 <p className="text-xs text-muted-foreground mb-3">
@@ -223,7 +223,7 @@ export default function DynamicForm({ formType, config }: Props) {
                           "h-4 w-4 shrink-0 rounded border transition-colors",
                           checked
                             ? "bg-primary border-primary"
-                            : "bg-transparent border-glass-border group-hover:border-primary/50"
+                            : "bg-transparent border-border group-hover:border-foreground/40"
                         )}
                       >
                         <input
@@ -242,7 +242,7 @@ export default function DynamicForm({ formType, config }: Props) {
                           </svg>
                         )}
                       </div>
-                      <span className="text-sm text-zinc-300 group-hover:text-white transition-colors">
+                      <span className="text-sm text-foreground/80 group-hover:text-foreground transition-colors">
                         {optionLabel(opt)}
                       </span>
                     </label>
@@ -253,7 +253,7 @@ export default function DynamicForm({ formType, config }: Props) {
 
             {/* Inline field error */}
             {error && (
-              <p className="text-xs text-red-400 flex items-center gap-1">
+              <p className="text-xs text-red-700 flex items-center gap-1">
                 <AlertCircle className="h-3 w-3 shrink-0" />
                 {error}
               </p>

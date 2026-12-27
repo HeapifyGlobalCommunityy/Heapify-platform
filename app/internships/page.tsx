@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BentoCard, BentoGrid, CTAComponent, SectionWrapper, StatusBadge } from "@/components/site/ui";
 
 const roles = [
@@ -10,8 +11,8 @@ const roles = [
 export default function InternshipsPage() {
   return (
     <>
-      <SectionWrapper eyebrow="Internships" title="Curated Opportunities" description="A premium placeholder surface for partner opportunities, aligned with the rest of the community platform." className="pt-36">
-        <BentoGrid className="md:grid-cols-2 mt-8">
+      <SectionWrapper page title="Internships" description="Roles with partners who want people that build.">
+        <BentoGrid className="md:grid-cols-2">
           {roles.map((role, index) => (
             <BentoCard
               key={role.title}
@@ -20,14 +21,18 @@ export default function InternshipsPage() {
               title={role.title}
               description={role.desc}
             >
-              <div className="mt-4 flex items-center justify-between border-t border-glass-border pt-5">
+              <div className="mt-4 flex items-center justify-between border-t border-border pt-5">
                 <div className="flex items-center gap-2">
                   <StatusBadge status={role.stage} />
-                  <span className="rounded-full border border-glass-border bg-glass-bg px-3 py-1 text-[11px] font-medium text-muted-foreground uppercase tracking-[0.2em]">
+                  <span className="rounded-md border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
                     {role.type}
                   </span>
                 </div>
-                <span className="text-xs font-medium text-primary hover:text-primary/80 transition-colors cursor-pointer">Apply Now &rarr;</span>
+                {role.stage === "Open" && (
+                  <Link href="/forms/contact" className="ink-underline pb-0.5 text-base font-semibold text-primary-ink">
+                    Ask about this role
+                  </Link>
+                )}
               </div>
             </BentoCard>
           ))}
@@ -35,11 +40,11 @@ export default function InternshipsPage() {
       </SectionWrapper>
 
       <CTAComponent
-        title="Partner jobs can be wired into Supabase later without changing the layout."
-        description="The current design gives internships the same visual quality as the rest of the platform."
+        title="Hiring from the community?"
+        description="Share a role with builders who already ship real projects."
         actions={[
-          { label: "Explore resources", href: "/resources" },
-          { label: "Contact team", href: "/forms/contact", variant: "ghost" },
+          { label: "Share a role", href: "/forms/partnership" },
+          { label: "Contact us", href: "/forms/contact", variant: "ghost" },
         ]}
       />
     </>

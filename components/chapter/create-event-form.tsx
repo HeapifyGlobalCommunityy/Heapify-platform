@@ -357,7 +357,7 @@ export function CreateEventForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8 rounded-[2rem] border border-glass-border bg-glass-bg p-8 backdrop-blur-xl">
+    <form onSubmit={handleSubmit} className="space-y-8 rounded-xl border border-border bg-card p-8">
       {error && (
         <div className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
           <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
@@ -366,7 +366,7 @@ export function CreateEventForm({
       )}
 
       {success && (
-        <div className="flex items-start gap-3 rounded-xl border border-green-500/30 bg-green-500/10 p-4 text-sm text-green-500">
+        <div className="flex items-start gap-3 rounded-xl border border-green-500/30 bg-green-500/10 p-4 text-sm text-green-700">
           <Info className="h-5 w-5 shrink-0 mt-0.5" />
           <p>{success}</p>
         </div>
@@ -374,13 +374,13 @@ export function CreateEventForm({
 
       {/* Basic Details Section */}
       <div className="space-y-4">
-        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-glass-border pb-2">
+        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-border pb-2">
           Basic Details
         </h3>
         
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="title">Event Title <span className="text-primary">*</span></Label>
+            <Label htmlFor="title">Event Title <span className="text-primary-ink">*</span></Label>
             <Input 
               id="title"
               placeholder="e.g. AI Hackathon 2026"
@@ -392,7 +392,7 @@ export function CreateEventForm({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="slug">URL Slug <span className="text-primary">*</span></Label>
+            <Label htmlFor="slug">URL Slug <span className="text-primary-ink">*</span></Label>
             <Input 
               id="slug"
               placeholder="e.g. ai-hackathon-2026"
@@ -401,7 +401,7 @@ export function CreateEventForm({
               required
               disabled={isLoading}
             />
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               This will be used as the URL path for the event page.
             </p>
           </div>
@@ -409,7 +409,7 @@ export function CreateEventForm({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="category">Category <span className="text-primary">*</span></Label>
+            <Label htmlFor="category">Category <span className="text-primary-ink">*</span></Label>
             <select
               id="category"
               value={category}
@@ -437,7 +437,7 @@ export function CreateEventForm({
               onChange={(e) => setCapacity(e.target.value)}
               disabled={isLoading}
             />
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Leave empty or set to 0 for unlimited.
             </p>
           </div>
@@ -458,7 +458,7 @@ export function CreateEventForm({
                 <option key={chapter.id} value={chapter.id}>{chapter.name}</option>
               ))}
             </select>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Leave as Global to publish community-wide, or scope this event to an existing chapter.
             </p>
           </div>
@@ -501,14 +501,14 @@ export function CreateEventForm({
 
       {/* Date & Location Section */}
       <div className="space-y-4">
-        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-glass-border pb-2 flex items-center gap-2">
-          <Calendar className="h-5 w-5 text-primary" />
+        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-border pb-2 flex items-center gap-2">
+          <Calendar className="h-5 w-5 text-primary-ink" />
           Date & Location
         </h3>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="startAt">Start Date & Time <span className="text-primary">*</span></Label>
+            <Label htmlFor="startAt">Start Date & Time <span className="text-primary-ink">*</span></Label>
             <Input 
               id="startAt"
               type="datetime-local"
@@ -532,11 +532,11 @@ export function CreateEventForm({
           </div>
         </div>
 
-        <div className="space-y-3 rounded-xl border border-glass-border bg-glass-bg/30 p-4">
+        <div className="space-y-3 rounded-xl border border-border bg-card p-4">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
               <Label className="text-sm font-semibold">Virtual Event?</Label>
-              <p className="text-[10px] text-muted-foreground">Is this event hosted online or in person?</p>
+              <p className="text-xs text-muted-foreground">Is this event hosted online or in person?</p>
             </div>
             <input 
               type="checkbox"
@@ -544,15 +544,15 @@ export function CreateEventForm({
               checked={isVirtual}
               onChange={(e) => setIsVirtual(e.target.checked)}
               disabled={isLoading}
-              className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+              className="h-4 w-4 rounded border-gray-300 text-primary-ink focus:ring-primary"
             />
           </div>
 
           {isVirtual ? (
             <div className="space-y-1.5 pt-2">
               <Label htmlFor="meetingUrl" className="flex items-center gap-1">
-                <Video className="h-3.5 w-3.5 text-primary" />
-                Meeting URL <span className="text-primary">*</span>
+                <Video className="h-3.5 w-3.5 text-primary-ink" />
+                Meeting URL <span className="text-primary-ink">*</span>
               </Label>
               <Input 
                 id="meetingUrl"
@@ -566,8 +566,8 @@ export function CreateEventForm({
           ) : (
             <div className="space-y-1.5 pt-2">
               <Label htmlFor="location" className="flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5 text-primary" />
-                Physical Location <span className="text-primary">*</span>
+                <MapPin className="h-3.5 w-3.5 text-primary-ink" />
+                Physical Location <span className="text-primary-ink">*</span>
               </Label>
               <Input 
                 id="location"
@@ -584,15 +584,15 @@ export function CreateEventForm({
 
       {/* Rules & Team Requirements Section */}
       <div className="space-y-4">
-        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-glass-border pb-2 flex items-center gap-2">
-          <Users className="h-5 w-5 text-primary" />
+        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-border pb-2 flex items-center gap-2">
+          <Users className="h-5 w-5 text-primary-ink" />
           Event Type & Team Rules
         </h3>
 
-        <div className="flex items-center justify-between rounded-xl border border-glass-border bg-glass-bg/30 p-4">
+        <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
           <div className="space-y-0.5">
             <Label className="text-sm font-semibold">Mark as Hackathon?</Label>
-            <p className="text-[10px] text-muted-foreground">Will this follow typical hackathon timelines and rules?</p>
+            <p className="text-xs text-muted-foreground">Will this follow typical hackathon timelines and rules?</p>
           </div>
           <input 
             type="checkbox"
@@ -600,15 +600,15 @@ export function CreateEventForm({
             checked={isHackathon}
             onChange={(e) => setIsHackathon(e.target.checked)}
             disabled={isLoading}
-            className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+            className="h-4 w-4 rounded border-gray-300 text-primary-ink focus:ring-primary"
           />
         </div>
 
-        <div className="space-y-3 rounded-xl border border-glass-border bg-glass-bg/30 p-4">
+        <div className="space-y-3 rounded-xl border border-border bg-card p-4">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
               <Label className="text-sm font-semibold">Team Required?</Label>
-              <p className="text-[10px] text-muted-foreground">Must participants register as teams instead of individuals?</p>
+              <p className="text-xs text-muted-foreground">Must participants register as teams instead of individuals?</p>
             </div>
             <input 
               type="checkbox"
@@ -616,15 +616,15 @@ export function CreateEventForm({
               checked={teamRequired}
               onChange={(e) => setTeamRequired(e.target.checked)}
               disabled={isLoading}
-              className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+              className="h-4 w-4 rounded border-gray-300 text-primary-ink focus:ring-primary"
             />
           </div>
 
           {teamRequired && (
-            <div className="space-y-4 pt-3 border-t border-glass-border">
+            <div className="space-y-4 pt-3 border-t border-border">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="minTeamSize">Min Team Size <span className="text-primary">*</span></Label>
+                  <Label htmlFor="minTeamSize">Min Team Size <span className="text-primary-ink">*</span></Label>
                   <Input 
                     id="minTeamSize"
                     type="number"
@@ -637,7 +637,7 @@ export function CreateEventForm({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="maxTeamSize">Max Team Size <span className="text-primary">*</span></Label>
+                  <Label htmlFor="maxTeamSize">Max Team Size <span className="text-primary-ink">*</span></Label>
                   <Input 
                     id="maxTeamSize"
                     type="number"
@@ -650,10 +650,10 @@ export function CreateEventForm({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between rounded-lg border border-glass-border bg-glass-bg/10 p-3 mt-2">
+              <div className="flex items-center justify-between rounded-lg border border-border bg-card p-3 mt-2">
                 <div className="space-y-0.5">
                   <Label className="text-xs font-semibold">Allow Solo Registrations?</Label>
-                  <p className="text-[9px] text-muted-foreground">Can individuals register solo without joining a team?</p>
+                  <p className="text-xs text-muted-foreground">Can individuals register solo without joining a team?</p>
                 </div>
                 <input 
                   type="checkbox"
@@ -661,7 +661,7 @@ export function CreateEventForm({
                   checked={allowSolo}
                   onChange={(e) => setAllowSolo(e.target.checked)}
                   disabled={isLoading}
-                  className="h-3.5 w-3.5 rounded border-gray-300 text-primary focus:ring-primary"
+                  className="h-3.5 w-3.5 rounded border-gray-300 text-primary-ink focus:ring-primary"
                 />
               </div>
             </div>
@@ -671,13 +671,13 @@ export function CreateEventForm({
 
       {/* Agenda Section */}
       <div className="space-y-4">
-        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-glass-border pb-2">
+        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-border pb-2">
           Agenda (Optional)
         </h3>
         
         <div className="space-y-3">
           {agenda.map((item) => (
-            <div key={item.id} className="flex flex-col sm:flex-row gap-3 rounded-xl border border-glass-border bg-glass-bg/20 p-4">
+            <div key={item.id} className="flex flex-col sm:flex-row gap-3 rounded-xl border border-border bg-card p-4">
               <div className="w-full sm:w-[120px]">
                 <Input 
                   placeholder="e.g. 10:00 AM"
@@ -700,7 +700,7 @@ export function CreateEventForm({
                 size="sm" 
                 onClick={() => removeAgendaItem(item.id)}
                 disabled={isLoading}
-                className="shrink-0 text-red-500 hover:text-red-400 hover:bg-red-500/10 h-9 w-9 p-0"
+                className="shrink-0 text-red-700 hover:text-red-400 hover:bg-red-500/10 h-9 w-9 p-0"
               >
                 <Trash className="h-4 w-4" />
               </Button>
@@ -722,13 +722,13 @@ export function CreateEventForm({
 
       {/* Speakers Section */}
       <div className="space-y-4">
-        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-glass-border pb-2">
+        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-border pb-2">
           Speakers (Optional)
         </h3>
         
         <div className="space-y-3">
           {speakers.map((speaker) => (
-            <div key={speaker.id} className="flex flex-col gap-3 rounded-xl border border-glass-border bg-glass-bg/20 p-4">
+            <div key={speaker.id} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
               <div className="flex gap-3">
                 <div className="flex-1">
                   <Input 
@@ -744,7 +744,7 @@ export function CreateEventForm({
                   size="sm" 
                   onClick={() => removeSpeaker(speaker.id)}
                   disabled={isLoading}
-                  className="shrink-0 text-red-500 hover:text-red-400 hover:bg-red-500/10 h-9 w-9 p-0"
+                  className="shrink-0 text-red-700 hover:text-red-400 hover:bg-red-500/10 h-9 w-9 p-0"
                 >
                   <Trash className="h-4 w-4" />
                 </Button>
@@ -781,7 +781,7 @@ export function CreateEventForm({
 
       {/* Custom Questions Section */}
       <div className="space-y-4">
-        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-glass-border pb-2 flex items-center gap-2">
+        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-border pb-2 flex items-center gap-2">
           Custom Registration Questions
         </h3>
         
@@ -791,9 +791,9 @@ export function CreateEventForm({
 
         <div className="space-y-3">
           {customQuestions.map((q, idx) => (
-            <div key={q.id} className="flex flex-col gap-3 rounded-xl border border-glass-border bg-glass-bg/20 p-4">
+            <div key={q.id} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <span className="text-xs font-mono text-muted-foreground shrink-0 self-center">
+                <span className="text-xs text-muted-foreground shrink-0 self-center">
                   #{idx + 1}
                 </span>
                 
@@ -828,7 +828,7 @@ export function CreateEventForm({
                       checked={q.required}
                       onChange={() => toggleQuestionRequired(q.id)}
                       disabled={isLoading}
-                      className="h-3.5 w-3.5 rounded border-gray-300 text-primary focus:ring-primary"
+                      className="h-3.5 w-3.5 rounded border-gray-300 text-primary-ink focus:ring-primary"
                     />
                     Req
                   </label>
@@ -878,14 +878,14 @@ export function CreateEventForm({
                       size="sm"
                       onClick={() => addOption(q.id)}
                       disabled={isLoading}
-                      className="h-8 text-xs text-primary mt-1"
+                      className="h-8 text-xs text-primary-ink mt-1"
                     >
                       <Plus className="h-3.5 w-3.5 mr-1" />
                       Add Option
                     </Button>
                   )}
                   {q.options.length >= 20 && (
-                    <div className="text-[10px] text-muted-foreground mt-1">Maximum 20 options allowed.</div>
+                    <div className="text-xs text-muted-foreground mt-1">Maximum 20 options allowed.</div>
                   )}
                 </div>
               )}
@@ -898,16 +898,16 @@ export function CreateEventForm({
             size="sm"
             onClick={addQuestion}
             disabled={isLoading}
-            className="w-full border border-dashed border-glass-border text-xs rounded-xl h-10 hover:bg-glass-bg"
+            className="w-full border border-dashed border-border text-xs rounded-xl h-10 hover:bg-card"
           >
-            <Plus className="h-4 w-4 mr-1.5 text-primary" />
+            <Plus className="h-4 w-4 mr-1.5 text-primary-ink" />
             Add Custom Question
           </Button>
         </div>
       </div>
 
       {/* Form Submission */}
-      <div className="pt-4 border-t border-glass-border flex justify-end gap-3">
+      <div className="pt-4 border-t border-border flex justify-end gap-3">
         <Button 
           type="button" 
           variant="ghost"

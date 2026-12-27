@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { HeapifyLogo } from "@/components/layout/logo";
 import { Github, Instagram, Linkedin, Twitter } from "lucide-react";
 
@@ -55,41 +56,37 @@ export function Footer() {
   }));
 
   return (
-    <footer className="relative mt-24 overflow-hidden">
-      {/* Quote banner accent at top - clean page-matching background */}
-      <div className="relative py-12 sm:py-14 overflow-hidden border-y border-border/40 bg-background">
-        {/* Very subtle warm ambient glow matching page theme */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_50%,rgba(255,122,0,0.06),transparent_70%)] pointer-events-none" />
-
-        {/* Centered quote */}
-        <div className="relative z-10 flex flex-col items-center justify-center px-5 text-center">
-          <p className="font-serif italic text-2xl sm:text-3xl md:text-4xl text-foreground font-medium max-w-2xl leading-snug tracking-tight">
-            &ldquo;Built to learn. Built to ship.&rdquo;
-          </p>
-          <div className="mt-3.5 h-0.5 w-16 bg-primary rounded-full shadow-[0_0_12px_rgba(255,122,0,0.4)]" />
+    <footer className="relative mt-8 sm:mt-12 overflow-hidden w-full">
+      {/* "For Builders, Not Spectators" banner accent at top - 100% full-width edge-to-edge with zero gap */}
+      <div className="relative w-full overflow-hidden bg-background">
+        {/* Full-bleed graphic banner spanning edge-to-edge */}
+        <div className="relative z-10 w-full flex items-center justify-center">
+          <Image
+            src="/for-builders-not-spectators.png"
+            alt="For Builders, Not Spectators"
+            width={1967}
+            height={628}
+            className="w-full h-auto object-cover sm:object-contain select-none pointer-events-none"
+            priority={false}
+            sizes="100vw"
+          />
         </div>
       </div>
 
       {/* Main footer area */}
-      <div className="relative border-t border-border/70 bg-background text-foreground overflow-hidden">
-        {/* Subtle orange accent top hairline */}
-        <div
-          aria-hidden
-          className="h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent"
-        />
-
-        <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8 pt-14 pb-10">
+      <div className="relative border-t border-border bg-background text-foreground overflow-hidden">
+        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 pt-14 pb-10">
           <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-8">
 
             {/* Brand column */}
             <div className="md:col-span-5 space-y-6">
               <div className="flex items-center gap-2.5">
-                <HeapifyLogo className="h-6 w-6 rounded-md shadow-sm" />
+                <HeapifyLogo className="h-9 w-9 rounded-lg" />
                 <div>
-                  <div className="font-display text-sm font-600 tracking-tight text-foreground">
+                  <div className="font-display text-lg font-semibold leading-tight tracking-tight text-foreground">
                     Heapify Global Community
                   </div>
-                  <div className="font-mono text-[10px] uppercase tracking-wider text-primary font-medium mt-0.5">
+                  <div className="text-sm text-muted-foreground">
                     For Builders, Not Spectators.
                   </div>
                 </div>
@@ -102,7 +99,7 @@ export function Footer() {
               </p>
 
               {/* Social icons */}
-              <div className="flex items-center gap-2">
+              <div className="-ml-3 flex items-center gap-1">
                 {socialLinks.map((s) => {
                   const Icon = s.icon;
                   return (
@@ -112,9 +109,9 @@ export function Footer() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={s.label}
-                      className="flex h-9 w-9 items-center justify-center rounded-full border border-border/70 bg-card text-muted-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-primary/8 hover:text-primary shadow-sm"
+                      className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-200 hover:bg-card hover:text-foreground"
                     >
-                      <Icon className="h-3.5 w-3.5" />
+                      <Icon className="h-5 w-5" />
                     </a>
                   );
                 })}
@@ -125,7 +122,7 @@ export function Footer() {
             <div className="md:col-span-7 grid grid-cols-2 gap-8 sm:grid-cols-3">
               {filteredColumns.map((col) => (
                 <div key={col.title} className="space-y-4">
-                  <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-foreground/75 font-semibold">
+                  <h3 className="text-sm font-semibold text-foreground">
                     {col.title}
                   </h3>
                   <ul className="space-y-2.5">
@@ -150,11 +147,11 @@ export function Footer() {
 
           {/* Bottom bar */}
           <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-            <span className="font-mono text-xs text-muted-foreground/80">
+            <span className="text-sm text-muted-foreground">
               Heapify Global Community © {new Date().getFullYear()}
             </span>
-            <span className="font-mono text-xs text-muted-foreground/60">
-              Made with care in India 🇮🇳
+            <span className="text-sm text-muted-foreground">
+              Made with care in India
             </span>
           </div>
         </div>

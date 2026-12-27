@@ -73,7 +73,7 @@ export default function ResetPasswordPage() {
         className="relative z-10 w-full max-w-[400px]"
       >
         <div className="flex flex-col items-center space-y-4 text-center mb-8">
-          <HeapifyLogo className="h-12 w-12 shadow-[0_8px_30px_rgb(255,122,0,0.3)]" />
+          <HeapifyLogo className="h-12 w-12" />
           <div className="space-y-1">
             <h1 className="font-display text-3xl font-bold tracking-tight text-foreground">
               Reset Password
@@ -84,9 +84,9 @@ export default function ResetPasswordPage() {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-border/70 bg-card p-8 shadow-warm-lg">
+        <div className="rounded-xl border border-border bg-card p-8 shadow-warm-lg">
           {success ? (
-            <div className="rounded-md bg-green-500/15 p-3 text-sm text-green-500 text-center">
+            <div className="rounded-md bg-green-500/15 p-3 text-sm text-green-700 text-center">
               Password updated successfully! Redirecting to dashboard...
             </div>
           ) : (

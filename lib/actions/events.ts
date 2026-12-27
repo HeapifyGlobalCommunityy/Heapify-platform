@@ -4,7 +4,7 @@
 // Tables affected: event_registrations (INSERT only)
 // RLS status: ✅ RLS is enabled on event_registrations with:
 //   - "users insert own registrations" FOR INSERT WITH CHECK (auth.uid() = user_id)
-// This server action is correct both now and after RLS is active — user_id
+// This server action is correct both now and after RLS is active - user_id
 // always comes from the server session, never from the client.
 //
 // Dependencies:
@@ -12,15 +12,17 @@
 //    Currently events come from mock data in site-content.ts. If the event
 //    slug isn't seeded in Supabase, this will return a clear error.
 // 2. The user must have a `profiles` row (FK constraint). If they haven't
-//    set up their profile yet, this will fail with a FK violation — handled.
+//    set up their profile yet, this will fail with a FK violation - handled.
 //
-// Constraint: unique(event_id, user_id) — one registration per user per event.
+// Constraint: unique(event_id, user_id) - one registration per user per event.
 // Handled gracefully with a user-friendly error.
 
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
+import { countTakenSeats } from "@/lib/supabase/registrations";
+import { getEventManager } from "@/lib/auth/event-management";
 import { requireRole } from "@/lib/auth/authorization";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -49,7 +51,7 @@ export async function registerForEvent(
   eventSlug: string,
   payload: RegistrationPayload
 ): Promise<RegisterResult> {
-  // 1. Server-side auth check — never trust the client
+  // 1. Server-side auth check - never trust the client
   const supabase = await createClient();
   if (!supabase) {
     return { success: false, error: "Service unavailable. Please try again later." };
@@ -61,7 +63,7 @@ export async function registerForEvent(
   }
 
   // 2. Look up the event's UUID by slug
-  //    Events currently come from mock data — if not seeded in Supabase,
+  //    Events currently come from mock data - if not seeded in Supabase,
   //    this returns null and we surface a clear message.
   const { data: event, error: eventError } = await supabase
     .from("events")
@@ -108,10 +110,7 @@ export async function registerForEvent(
 
   // 4. Application-level check for capacity limits
   if (event.capacity !== null && event.capacity > 0) {
-    const { count, error: countError } = await supabase
-      .from("event_registrations")
-      .select("id", { count: "exact", head: true })
-      .eq("event_id", event.id);
+    const { count, error: countError } = await countTakenSeats(event.id);
 
     if (countError) {
       console.error("[registerForEvent] check capacity error:", countError.message);
@@ -131,12 +130,12 @@ export async function registerForEvent(
   }
 
   // 6. Insert into event_registrations
-  //    user_id = user.id (session-derived — never from client)
+  //    user_id = user.id (session-derived - never from client)
   const { error: insertError } = await supabase
     .from("event_registrations")
     .insert({
       event_id: event.id,
-      user_id: user.id,           // session-derived — this is the security guarantee
+      user_id: user.id,           // session-derived - this is the security guarantee
       full_name: payload.fullName.trim(),
       email: payload.email.trim(),
       github_url: payload.githubUrl.trim() || null,
@@ -210,25 +209,11 @@ export async function createEvent(
     return { success: false, error: "You must be logged in to create an event." };
   }
 
-  // 2. Fetch user profile role and chapter led by user
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
+  // 2. Check the user may create events, and for which chapter
+  const manager = await getEventManager(supabase, user.id);
 
-  const { data: chapter } = await supabase
-    .from("chapters")
-    .select("id")
-    .eq("lead_id", user.id)
-    .maybeSingle();
-
-  const isAuthorized =
-    (profile && ["admin", "community_admin", "chapter_lead"].includes(profile.role)) ||
-    !!chapter;
-
-  if (!isAuthorized) {
-    return { success: false, error: "Unauthorized. Only admins, community admins, and chapter leads can create events." };
+  if (!manager.canCreate) {
+    return { success: false, error: "Unauthorized. Only chapter leads and the core team can create events." };
   }
 
   // 3. Validation
@@ -320,7 +305,7 @@ export async function createEvent(
       custom_questions: payload.customQuestions || [],
       agenda: payload.agenda || [],
       speakers: payload.speakers || [],
-      chapter_id: chapter?.id || null,
+      chapter_id: manager.defaultChapterId,
       created_by: user.id,
       status: "upcoming"
     });
@@ -384,14 +369,9 @@ export async function updateEvent(
     return { success: false, error: "Event not found." };
   }
 
-  // 3. Verify chapter ownership (chapter pointed to by event.chapter_id has lead_id = auth.uid())
-  const { data: chapter, error: chapterError } = await supabase
-    .from("chapters")
-    .select("id, lead_id")
-    .eq("id", event.chapter_id)
-    .maybeSingle();
-
-  if (chapterError || !chapter || chapter.lead_id !== user.id) {
+  // 3. Verify the user manages this event's chapter
+  const manager = await getEventManager(supabase, user.id);
+  if (!manager.canManage(event.chapter_id)) {
     return { success: false, error: "Unauthorized. Only the chapter lead can edit this event." };
   }
 
@@ -467,14 +447,17 @@ export async function updateEvent(
     speakers: payload.speakers || [],
   };
 
-  const { error: updateError } = await supabase
+  // Row level security silently skips rows the user may not edit, so ask for
+  // the updated row back and treat "nothing updated" as a failure.
+  const { data: updatedEvent, error: updateError } = await supabase
     .from("events")
     .update(supabasePayload)
     .eq("id", payload.eventId)
-    .eq("chapter_id", event.chapter_id); // Secondary ownership safeguard
+    .select("id")
+    .maybeSingle();
 
-  if (updateError) {
-    console.error("[updateEvent] update error:", updateError.message);
+  if (updateError || !updatedEvent) {
+    console.error("[updateEvent] update error:", updateError?.message ?? "no row updated");
     return { success: false, error: "Failed to update event. Please try again." };
   }
 
@@ -754,7 +737,7 @@ export async function adminUpdateEvent(
     return { success: false, error: "Admin service is unavailable." };
   }
 
-  // 1. Fetch target event (no ownership check — admins manage every event)
+  // 1. Fetch target event (no ownership check - admins manage every event)
   const { data: event, error: eventError } = await adminClient
     .from("events")
     .select("id, slug, capacity")
@@ -890,7 +873,7 @@ export async function adminDeleteEvent(eventId: string) {
     return { success: false, error: "Event not found." };
   }
 
-  // Only allow deletion when no registrations exist — otherwise require cancellation.
+  // Only allow deletion when no registrations exist - otherwise require cancellation.
   const { count, error: countError } = await adminClient
     .from("event_registrations")
     .select("id", { count: "exact", head: true })

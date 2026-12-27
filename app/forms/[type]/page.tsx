@@ -166,7 +166,7 @@ const FORM_CONFIG: Record<string, FormConfig> = {
   ambassador: {
     title: "Ambassador Form",
     description:
-      "Represent Heapify locally — expand our reach on campuses, within companies, or across your community.",
+      "Represent Heapify locally - expand our reach on campuses, within companies, or across your community.",
     fields: [
       { name: "name", label: "Full Name", type: "text", required: true, placeholder: "Stavan Khobare" },
       { name: "email", label: "Email Address", type: "email", required: true, placeholder: "you@example.com" },
@@ -249,12 +249,12 @@ export default async function FormPage({
   }
 
   return (
-    <SectionWrapper
+    <SectionWrapper page
       title={config.title}
       description={config.description}
-      className="pt-40 pb-20 animate-fade-in"
+      className="pb-20"
     >
-      <div className="mt-10 max-w-2xl mx-auto">
+      <div className="max-w-2xl">
         <DynamicForm formType={type} config={config} />
       </div>
     </SectionWrapper>

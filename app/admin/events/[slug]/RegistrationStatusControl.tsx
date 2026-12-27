@@ -14,10 +14,10 @@ const statusOptions: { value: RegistrationStatus; label: string }[] = [
 ];
 
 const statusStyles: Record<string, string> = {
-  registered: "text-blue-600 dark:text-blue-300",
-  waitlisted: "text-amber-600 dark:text-amber-300",
-  attended: "text-emerald-600 dark:text-emerald-300",
-  cancelled: "text-red-600 dark:text-red-300",
+  registered: "text-blue-600",
+  waitlisted: "text-amber-600",
+  attended: "text-emerald-600",
+  cancelled: "text-red-600",
 };
 
 export function RegistrationStatusControl({

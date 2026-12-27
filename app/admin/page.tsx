@@ -21,67 +21,65 @@ export default async function AdminPage() {
       description: `${events.length} total events (${activeEventsCount} active). Create, edit, and export attendee data.`,
       href: "/admin/events",
       badge: `${events.length} events`,
-      icon: <Calendar className="h-5 w-5 text-primary" />,
+      icon: <Calendar className="h-5 w-5 text-primary-ink" />,
     },
     {
       title: "Form Submissions",
       description: `${submissions.length} total community applications, chapter lead requests, and sponsor inquiries.`,
       href: "/admin/submissions",
       badge: `${submissions.length} inquiries`,
-      icon: <Inbox className="h-5 w-5 text-primary" />,
+      icon: <Inbox className="h-5 w-5 text-primary-ink" />,
     },
     {
       title: "Global Chapters",
       description: "Manage city & campus chapter leads, permissions, and member activity.",
       href: "/chapters",
       badge: "Chapters",
-      icon: <Building2 className="h-5 w-5 text-primary" />,
+      icon: <Building2 className="h-5 w-5 text-primary-ink" />,
     },
     {
       title: "Open Source Projects",
       description: "Review open-source project submissions and contributor growth.",
       href: "/open-source",
       badge: "Projects",
-      icon: <Users className="h-5 w-5 text-primary" />,
+      icon: <Users className="h-5 w-5 text-primary-ink" />,
     },
   ];
 
   return (
     <>
-      <SectionWrapper
-        eyebrow="Admin"
+      <SectionWrapper page
         title="Platform Command Center"
         description="Global administration, event management, and community submissions inbox."
-        className="pt-36"
       >
         <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-[1.5rem] border border-glass-border bg-glass-bg p-6 backdrop-blur-xl">
-            <div className="flex items-center justify-between text-xs text-muted-foreground uppercase font-mono tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-6">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Total Events</span>
-              <Calendar className="h-4 w-4 text-primary" />
+              <Calendar className="h-4 w-4 text-primary-ink" />
             </div>
             <p className="mt-3 font-display text-3xl font-bold">{events.length}</p>
           </div>
-          <div className="rounded-[1.5rem] border border-glass-border bg-glass-bg p-6 backdrop-blur-xl">
-            <div className="flex items-center justify-between text-xs text-muted-foreground uppercase font-mono tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-6">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Active Events</span>
-              <ShieldCheck className="h-4 w-4 text-primary" />
+              <ShieldCheck className="h-4 w-4 text-primary-ink" />
             </div>
-            <p className="mt-3 font-display text-3xl font-bold text-primary">{activeEventsCount}</p>
+            <p className="mt-3 font-display text-3xl font-bold text-primary-ink">{activeEventsCount}</p>
           </div>
-          <div className="rounded-[1.5rem] border border-glass-border bg-glass-bg p-6 backdrop-blur-xl">
-            <div className="flex items-center justify-between text-xs text-muted-foreground uppercase font-mono tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-6">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Submissions Inbox</span>
-              <Inbox className="h-4 w-4 text-primary" />
+              <Inbox className="h-4 w-4 text-primary-ink" />
             </div>
             <p className="mt-3 font-display text-3xl font-bold">{submissions.length}</p>
           </div>
-          <div className="rounded-[1.5rem] border border-glass-border bg-glass-bg p-6 backdrop-blur-xl">
-            <div className="flex items-center justify-between text-xs text-muted-foreground uppercase font-mono tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-6">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Access Level</span>
-              <ShieldCheck className="h-4 w-4 text-primary" />
+              <ShieldCheck className="h-4 w-4 text-primary-ink" />
             </div>
-            <p className="mt-3 font-display text-xl font-bold text-primary">CORE TEAM</p>
+            <p className="mt-3 font-display text-xl font-bold text-primary-ink">CORE TEAM</p>
           </div>
         </div>
 
@@ -94,9 +92,9 @@ export default async function AdminPage() {
                 title={control.title}
                 description={control.description}
               >
-                <div className="mt-4 flex items-center justify-between border-t border-glass-border pt-4">
+                <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
                   {control.icon}
-                  <span className="text-xs font-medium text-primary group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
+                  <span className="text-xs font-medium text-primary-ink group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
                     Manage <ArrowRight className="h-3 w-3" />
                   </span>
                 </div>
