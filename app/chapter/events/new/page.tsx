@@ -1,3 +1,4 @@
+import { getEventManager } from "@/lib/auth/event-management";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { SectionWrapper } from "@/components/site/ui";
@@ -16,25 +17,9 @@ export default async function NewEventPage() {
     redirect("/login");
   }
 
-  // 2. Fetch user profile role
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  // 3. Fetch chapter led by this user (if any)
-  const { data: chapter } = await supabase
-    .from("chapters")
-    .select("id")
-    .eq("lead_id", user.id)
-    .maybeSingle();
-
-  const isAuthorized =
-    (profile && ["admin", "community_admin", "chapter_lead"].includes(profile.role)) ||
-    !!chapter;
-
-  if (!isAuthorized) {
+  // 2. Only chapter staff and the core team may create events
+  const manager = await getEventManager(supabase, user.id);
+  if (!manager.canCreate) {
     redirect("/");
   }
 

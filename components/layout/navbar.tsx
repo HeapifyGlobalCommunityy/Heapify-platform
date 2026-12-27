@@ -49,7 +49,8 @@ export function Navbar({ isChapterLead = false }: { isChapterLead?: boolean }) {
     setMounted(true);
     if (
       profile &&
-      (["admin", "community_admin", "chapter_lead"].includes(profile.role) ||
+      (["core_team", "super_admin"].includes(profile.role) ||
+        (profile.role === "chapter_admin" && profile.chapter_id) ||
         isChapterLead)
     ) {
       setCanCreateEvents(true);

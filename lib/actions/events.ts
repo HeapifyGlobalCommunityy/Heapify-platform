@@ -21,6 +21,8 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
+import { countTakenSeats } from "@/lib/supabase/registrations";
+import { getEventManager } from "@/lib/auth/event-management";
 import { requireRole } from "@/lib/auth/authorization";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -108,10 +110,7 @@ export async function registerForEvent(
 
   // 4. Application-level check for capacity limits
   if (event.capacity !== null && event.capacity > 0) {
-    const { count, error: countError } = await supabase
-      .from("event_registrations")
-      .select("id", { count: "exact", head: true })
-      .eq("event_id", event.id);
+    const { count, error: countError } = await countTakenSeats(event.id);
 
     if (countError) {
       console.error("[registerForEvent] check capacity error:", countError.message);
@@ -210,25 +209,11 @@ export async function createEvent(
     return { success: false, error: "You must be logged in to create an event." };
   }
 
-  // 2. Fetch user profile role and chapter led by user
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
+  // 2. Check the user may create events, and for which chapter
+  const manager = await getEventManager(supabase, user.id);
 
-  const { data: chapter } = await supabase
-    .from("chapters")
-    .select("id")
-    .eq("lead_id", user.id)
-    .maybeSingle();
-
-  const isAuthorized =
-    (profile && ["admin", "community_admin", "chapter_lead"].includes(profile.role)) ||
-    !!chapter;
-
-  if (!isAuthorized) {
-    return { success: false, error: "Unauthorized. Only admins, community admins, and chapter leads can create events." };
+  if (!manager.canCreate) {
+    return { success: false, error: "Unauthorized. Only chapter leads and the core team can create events." };
   }
 
   // 3. Validation
@@ -320,7 +305,7 @@ export async function createEvent(
       custom_questions: payload.customQuestions || [],
       agenda: payload.agenda || [],
       speakers: payload.speakers || [],
-      chapter_id: chapter?.id || null,
+      chapter_id: manager.defaultChapterId,
       created_by: user.id,
       status: "upcoming"
     });
@@ -384,14 +369,9 @@ export async function updateEvent(
     return { success: false, error: "Event not found." };
   }
 
-  // 3. Verify chapter ownership (chapter pointed to by event.chapter_id has lead_id = auth.uid())
-  const { data: chapter, error: chapterError } = await supabase
-    .from("chapters")
-    .select("id, lead_id")
-    .eq("id", event.chapter_id)
-    .maybeSingle();
-
-  if (chapterError || !chapter || chapter.lead_id !== user.id) {
+  // 3. Verify the user manages this event's chapter
+  const manager = await getEventManager(supabase, user.id);
+  if (!manager.canManage(event.chapter_id)) {
     return { success: false, error: "Unauthorized. Only the chapter lead can edit this event." };
   }
 
@@ -467,14 +447,17 @@ export async function updateEvent(
     speakers: payload.speakers || [],
   };
 
-  const { error: updateError } = await supabase
+  // Row level security silently skips rows the user may not edit, so ask for
+  // the updated row back and treat "nothing updated" as a failure.
+  const { data: updatedEvent, error: updateError } = await supabase
     .from("events")
     .update(supabasePayload)
     .eq("id", payload.eventId)
-    .eq("chapter_id", event.chapter_id); // Secondary ownership safeguard
+    .select("id")
+    .maybeSingle();
 
-  if (updateError) {
-    console.error("[updateEvent] update error:", updateError.message);
+  if (updateError || !updatedEvent) {
+    console.error("[updateEvent] update error:", updateError?.message ?? "no row updated");
     return { success: false, error: "Failed to update event. Please try again." };
   }
 

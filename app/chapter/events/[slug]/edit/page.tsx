@@ -1,3 +1,4 @@
+import { getEventManager } from "@/lib/auth/event-management";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { SectionWrapper } from "@/components/site/ui";
@@ -33,14 +34,9 @@ export default async function EditEventPage({ params }: PageProps) {
     redirect("/chapter");
   }
 
-  // 3. Verify chapter ownership (chapter pointed to by event.chapter_id has lead_id = auth.uid())
-  const { data: chapter, error: chapterError } = await supabase
-    .from("chapters")
-    .select("id, lead_id")
-    .eq("id", event.chapter_id)
-    .maybeSingle();
-
-  if (chapterError || !chapter || chapter.lead_id !== user.id) {
+  // 3. Verify the user manages this event's chapter
+  const manager = await getEventManager(supabase, user.id);
+  if (!manager.canManage(event.chapter_id)) {
     redirect("/chapter");
   }
 
