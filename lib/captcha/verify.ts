@@ -56,3 +56,15 @@ export async function verifyTurnstileToken({
 
   return (await response.json()) as TurnstileVerificationResult;
 }
+
+/** Server-side check for public forms. Skipped in development and where no captcha is set up. */
+export async function passesCaptcha(token: unknown) {
+  if (process.env.NODE_ENV === "development" || !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) return true;
+  if (typeof token !== "string" || !token) return false;
+  try {
+    return (await verifyTurnstileToken({ token })).success;
+  } catch (error) {
+    console.error("[captcha] verification error:", error);
+    return false;
+  }
+}
