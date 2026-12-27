@@ -8,11 +8,14 @@
 // - Shows a success confirmation or an error banner based on server action result.
 
 import { useState, useTransition } from "react";
+import { TurnstileWidget } from "@/components/captcha/turnstile-widget";
 import { submitForm } from "@/lib/actions/forms";
 import type { FieldOption, FormConfig } from "./page";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+const captchaEnabled = !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 interface Props {
   formType: string;
@@ -21,6 +24,8 @@ interface Props {
 
 export default function DynamicForm({ formType, config }: Props) {
   const [isPending, startTransition] = useTransition();
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [globalError, setGlobalError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -78,11 +83,14 @@ export default function DynamicForm({ formType, config }: Props) {
     setFieldErrors({});
 
     startTransition(async () => {
-      const result = await submitForm(formType, values as Record<string, unknown>);
+      const result = await submitForm(formType, values as Record<string, unknown>, captchaToken);
       if (result.success) {
         setSubmitted(true);
       } else {
         setGlobalError(result.error);
+        // Each captcha answer works once, so ask for a new one
+        setCaptchaToken(null);
+        setCaptchaKey((key) => key + 1);
         if ("fieldErrors" in result && result.fieldErrors) {
           setFieldErrors(result.fieldErrors);
         }
@@ -262,10 +270,12 @@ export default function DynamicForm({ formType, config }: Props) {
         );
       })}
 
+      {captchaEnabled && <TurnstileWidget key={captchaKey} action="form" onTokenChange={setCaptchaToken} />}
+
       {/* Submit */}
       <Button
         type="submit"
-        disabled={isPending}
+        disabled={isPending || (captchaEnabled && !captchaToken)}
         className="w-full mt-2"
         size="lg"
       >

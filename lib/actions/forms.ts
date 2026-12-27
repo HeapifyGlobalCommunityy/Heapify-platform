@@ -7,6 +7,8 @@
 
 "use server";
 
+import { passesCaptcha } from "@/lib/captcha/verify";
+import { adminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 // ─── Valid types must match DB check constraint exactly ───────────────────
@@ -95,6 +97,9 @@ const EMAIL_FIELDS: Record<FormType, string[]> = {
   chapter_member: ["email"],
 };
 
+// Far above any real answer; stops oversized submissions.
+const MAX_PAYLOAD_CHARS = 20_000;
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // ─── Return type ──────────────────────────────────────────────────────────
@@ -105,13 +110,18 @@ export type FormSubmitResult =
 // ─── Server action ─────────────────────────────────────────────────────────
 export async function submitForm(
   formType: string,
-  payload: Record<string, unknown>
+  payload: Record<string, unknown>,
+  captchaToken: string | null
 ): Promise<FormSubmitResult> {
   // 1. Validate form type
   if (!VALID_FORM_TYPES.includes(formType as FormType)) {
     return { success: false, error: "Invalid form type." };
   }
   const type = formType as FormType;
+
+  if (JSON.stringify(payload).length > MAX_PAYLOAD_CHARS) {
+    return { success: false, error: "Your answers are too long. Please shorten them." };
+  }
 
   // 2. Server-side field validation - independent of client checks
   const required = REQUIRED_FIELDS[type];
@@ -145,6 +155,11 @@ export async function submitForm(
     };
   }
 
+  // These forms are open to visitors, so check for bots before saving
+  if (!(await passesCaptcha(captchaToken))) {
+    return { success: false, error: "Captcha verification failed. Please try again." };
+  }
+
   // 3. Get Supabase client
   const supabase = await createClient();
   if (!supabase) {
@@ -162,8 +177,9 @@ export async function submitForm(
   const { submitted_by: _a, status: _b, ...safePayload } = payload as Record<string, unknown>;
   void _a; void _b;
 
-  // 6. Insert - RLS policy: auth.uid() = submitted_by OR submitted_by IS NULL
-  const { error } = await supabase.from("form_submissions").insert({
+  // 6. Insert with the service role: clients can't write to this table
+  //    directly (migration 017), so the captcha can't be skipped.
+  const { error } = await (adminClient ?? supabase).from("form_submissions").insert({
     form_type: type,
     submitted_by: submittedBy,
     payload: safePayload,
