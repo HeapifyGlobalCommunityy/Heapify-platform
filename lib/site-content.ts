@@ -1,7 +1,7 @@
 export const brand = {
   name: "Heapify Global Community",
   tagline: "For Builders, Not Spectators",
-  mission: "To build a space where developers and creators learn by doing-prioritizing shipping over spectating.",
+  mission: "To build a space where developers and creators learn by doing, and shipping matters more than spectating.",
   vision: "A world where every builder has the community they need to create meaningful impact.",
 };
 
@@ -208,7 +208,7 @@ export const featuredProjects = [
     slug: "chapter-ops-kit",
     title: "Chapter Ops Kit",
     description:
-      "A polished toolkit for running local chapters with global consistency.",
+      "A toolkit for running local chapters with global consistency.",
     stack: ["Templates", "Workflows", "Analytics"],
     impact: "Operational clarity",
     members: "6 core builders",
@@ -513,40 +513,40 @@ export const socialChannels = [
 
 export const formEntries = [
   {
-    title: "Sponsor Form",
+    title: "Sponsor",
     type: "sponsor",
     description:
-      "Share a partnership objective, region, and preferred activation format.",
+      "Tell us your goals, region, and how you would like to be involved.",
   },
   {
-    title: "Partnership Form",
+    title: "Partnership",
     type: "partnership",
     description: "Collaborate on events, content, internships, or chapter growth.",
   },
   {
-    title: "Volunteer Form",
+    title: "Volunteer",
     type: "volunteer",
     description: "Join operations, design, events, community, or technical support.",
   },
   {
-    title: "Speaker Form",
+    title: "Speaker",
     type: "speaker",
     description:
       "Propose a talk, workshop, panel, or fireside with community value.",
   },
   {
-    title: "Mentor Form",
+    title: "Mentor",
     type: "mentor",
     description:
       "Support contributors with career guidance, reviews, and feedback loops.",
   },
   {
-    title: "Chapter Lead Form",
+    title: "Chapter Lead",
     type: "chapter_lead",
     description: "Launch or expand a chapter with clear support and governance.",
   },
   {
-    title: "Ambassador Form",
+    title: "Ambassador",
     type: "ambassador",
     description:
       "Represent the community locally and expand our reach on campuses or within companies.",
@@ -555,7 +555,7 @@ export const formEntries = [
     title: "Contact",
     type: "contact",
     description:
-      "General inquiries, press, and non-standard collaboration requests.",
+      "General questions, press, and anything that does not fit another form.",
   },
   {
     title: "Join a Chapter",
@@ -572,10 +572,10 @@ export const openSourceHighlights = [
   },
   {
     title: "Project discovery",
-    description: "A curated system for surfacing high-impact community builds.",
+    description: "An easy way to find community projects worth contributing to.",
   },
   {
     title: "Builder visibility",
-    description: "Profiles, milestones, and contribution history presented beautifully.",
+    description: "Profiles, milestones, and contribution history in one place.",
   },
 ];
