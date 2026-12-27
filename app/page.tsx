@@ -48,7 +48,7 @@ export default async function HomePage() {
   const isProd = process.env.NEXT_PUBLIC_STAGE === "production" || process.env.NODE_ENV === "production";
 
   let statsData = [
-    { label: "Community Members", value: 450, detail: "Students, developers, and builders in the network" },
+    { label: "Community Members", value: 700, detail: "Students, developers, and builders in the network" },
     { label: "Events", value: 5, detail: "Hackathons, workshops, technical sessions, and builder initiatives" },
   ];
 
