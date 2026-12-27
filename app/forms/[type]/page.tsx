@@ -249,12 +249,12 @@ export default async function FormPage({
   }
 
   return (
-    <SectionWrapper
+    <SectionWrapper page
       title={config.title}
       description={config.description}
-      className="pt-40 pb-20 animate-fade-in"
+      className="pb-20"
     >
-      <div className="mt-10 max-w-2xl mx-auto">
+      <div className="max-w-2xl">
         <DynamicForm formType={type} config={config} />
       </div>
     </SectionWrapper>
