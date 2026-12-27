@@ -33,7 +33,7 @@ export function RevealText({
           {text.split(" ").map((word, i) => (
             <span key={i}>
               <span className="-mb-[0.2em] inline-block overflow-hidden pb-[0.2em] align-bottom">
-                <span className="word-rise inline-block" style={{ animationDelay: `${delay + i * 0.055}s` }}>
+                <span className="word-rise inline-block" style={{ animationDelay: `calc(var(--intro-delay, 0s) + ${(delay + i * 0.055).toFixed(3)}s)` }}>
                   {word}
                 </span>
               </span>{" "}

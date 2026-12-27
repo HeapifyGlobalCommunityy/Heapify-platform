@@ -166,6 +166,49 @@
   animation: page-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* ── Splash screen (see components/site/splash-screen.tsx) ──
+   Hidden unless the inline script sets data-splash on <html>. It leaves by CSS
+   alone, so the page is never stuck behind it if JavaScript fails to load. */
+.splash {
+  display: none;
+}
+
+html[data-splash] {
+  --intro-delay: 1.9s;
+  overflow: hidden;
+}
+
+html[data-splash] .splash {
+  display: grid;
+  animation: splash-lift 0.8s cubic-bezier(0.76, 0, 0.24, 1) 1.7s both;
+}
+
+.splash-shark {
+  background: url("/mascot-splash.webp") center / contain no-repeat;
+  animation: splash-swim 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+
+.splash-line {
+  transform-origin: left;
+  animation: splash-line 1.35s cubic-bezier(0.65, 0, 0.35, 1) 0.25s both;
+}
+
+@keyframes splash-lift {
+  from { clip-path: inset(0 0 0 0); visibility: visible; }
+  to { clip-path: inset(0 0 100% 0); visibility: hidden; }
+}
+
+@keyframes splash-swim {
+  from { opacity: 0; transform: translate(-55vw, -14vh) rotate(-22deg); }
+  35% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes splash-line {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

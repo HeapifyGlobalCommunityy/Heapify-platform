@@ -44,7 +44,7 @@ export function Hero({
         <h1 className="font-display text-display-xl font-medium text-foreground lg:col-span-8">
           <RevealText text={title} onLoad delay={0.05} />
         </h1>
-        <div className="rise-in lg:col-span-4 lg:pb-2" style={{ animationDelay: "0.3s" }}>
+        <div className="rise-in lg:col-span-4 lg:pb-2" style={{ animationDelay: "calc(var(--intro-delay, 0s) + 0.3s)" }}>
           <p className="text-lg font-semibold text-foreground">{tagline}</p>
           <p className="mt-2 max-w-md text-base leading-7 text-muted-foreground">{description}</p>
           <div className="mt-6 flex flex-wrap gap-3">

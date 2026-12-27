@@ -393,14 +393,6 @@ export const teamSections = [
         ],
       },
       {
-        name: "Krish Kumar Sharma",
-        role: "Community Admin",
-        bio: "Supports community programs and member engagement.",
-        links: [
-          { platform: "linkedin", url: "https://www.linkedin.com/in/krish-kumar-sharma-842419378/" }
-        ],
-      },
-      {
         name: "Aahana Mohanty",
         role: "Community Lead",
         bio: "Co-drives community operations, events, and builder engagement.",
@@ -490,24 +482,29 @@ export const resourceGroups = [
 
 export const socialChannels = [
   {
-    title: "WhatsApp",
-    href: "https://chat.whatsapp.com/EiPms0OwtDY87nkjuplDiZ",
+    platform: "whatsapp",
+    url: "https://chat.whatsapp.com/EiPms0OwtDY87nkjuplDiZ",
     description: "Join the Heapify builder group on WhatsApp - quick updates, event reminders, and community check-ins.",
   },
   {
-    title: "Instagram",
-    href: "https://www.instagram.com/heapify_",
+    platform: "instagram",
+    url: "https://www.instagram.com/heapify_",
     description: "Event recaps, behind-the-scenes moments, and highlights from the Heapify builder community.",
   },
   {
-    title: "Twitter / X",
-    href: "https://x.com/Heapifyy",
+    platform: "x",
+    url: "https://x.com/Heapifyy",
     description: "Real-time announcements, event drops, and updates straight from the Heapify team.",
   },
   {
-    title: "LinkedIn",
-    href: "https://www.linkedin.com/in/heapify-global-community-7bb767414/",
+    platform: "linkedin",
+    url: "https://www.linkedin.com/in/heapify-global-community-7bb767414/",
     description: "Community milestones, partner updates, and professional opportunities for builders.",
+  },
+  {
+    platform: "github",
+    url: "https://github.com/HeapifyGlobalCommunityy",
+    description: "The code behind Heapify, including this website.",
   },
 ];
 

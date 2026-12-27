@@ -1,3 +1,4 @@
+import { SplashScreen } from "@/components/site/splash-screen";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
@@ -87,6 +88,7 @@ export default async function RootLayout({
         className={`${fraunces.variable} ${inter.variable} ${jetbrainsMono.variable} font-sans antialiased overflow-x-hidden`}
       >
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} forcedTheme="light">
+          <SplashScreen />
           <MotionProvider>
           <SmoothScroll>
             <NavbarWithAuth isChapterLead={isChapterLead} />
