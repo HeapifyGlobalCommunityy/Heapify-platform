@@ -1,14 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { HeapifyLogo } from "@/components/layout/logo";
-import { Github, Instagram, Linkedin, Twitter } from "lucide-react";
-
-const socialLinks = [
-  { href: "https://github.com/Avi007-debug", label: "GitHub", icon: Github },
-  { href: "https://x.com/Heapifyy", label: "Twitter / X", icon: Twitter },
-  { href: "https://www.instagram.com/heapify_", label: "Instagram", icon: Instagram },
-  { href: "https://www.linkedin.com/in/heapify-global-community-7bb767414/", label: "LinkedIn", icon: Linkedin },
-];
+import { SocialIcon } from "@/components/site/social-icon";
+import { platformLabel } from "@/lib/social-platforms";
+import { getSocialLinks } from "@/lib/supabase/site-people";
 
 const columns = [
   {
@@ -40,7 +35,8 @@ const columns = [
   },
 ];
 
-export function Footer() {
+export async function Footer() {
+  const { items: socialLinks } = await getSocialLinks();
   const isProd =
     process.env.NEXT_PUBLIC_STAGE === "production" ||
     process.env.NODE_ENV === "production";
@@ -99,22 +95,19 @@ export function Footer() {
               </p>
 
               {/* Social icons */}
-              <div className="-ml-3 flex items-center gap-1">
-                {socialLinks.map((s) => {
-                  const Icon = s.icon;
-                  return (
-                    <a
-                      key={s.label}
-                      href={s.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={s.label}
-                      className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-200 hover:bg-card hover:text-foreground"
-                    >
-                      <Icon className="h-5 w-5" />
-                    </a>
-                  );
-                })}
+              <div className="-ml-3 flex flex-wrap items-center gap-1">
+                {socialLinks.map((link) => (
+                  <a
+                    key={link.id}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={platformLabel(link.platform)}
+                    className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-200 hover:bg-card hover:text-foreground"
+                  >
+                    <SocialIcon platform={link.platform} className="h-5 w-5" />
+                  </a>
+                ))}
               </div>
             </div>
 

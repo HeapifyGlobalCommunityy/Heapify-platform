@@ -1,8 +1,10 @@
-import { teamSections } from "@/lib/site-content";
+import { getTeam, groupBySection } from "@/lib/supabase/site-people";
 import { SectionWrapper, TeamCard } from "@/components/site/ui";
 import { Stagger } from "@/components/site/motion";
 
-export default function TeamPage() {
+export default async function TeamPage() {
+  const sections = groupBySection((await getTeam()).items);
+
   return (
     <div className="relative overflow-hidden">
 
@@ -12,12 +14,12 @@ export default function TeamPage() {
         className="pb-20"
       >
         <div className="space-y-16">
-          {teamSections.map((section) => (
-            <div key={section.title} className="scroll-mt-32" id={section.title.toLowerCase().replace(" ", "-")}>
+          {sections.map((section) => (
+            <div key={section.title} className="scroll-mt-32" id={section.title.toLowerCase().replace(/\s+/g, "-")}>
               <h2 className="font-display text-display-sm font-medium text-foreground">{section.title}</h2>
               <Stagger className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {section.members.map((member) => (
-                  <TeamCard key={member.name} member={member} />
+                  <TeamCard key={member.id} member={member} />
                 ))}
               </Stagger>
             </div>

@@ -3,11 +3,14 @@
 import { SITE_TIME_ZONE } from "@/lib/dates";
 import Link from "next/link";
 import { motion, useInView } from "framer-motion";
-import { ArrowRight, ExternalLink, Github, Linkedin, Search } from "lucide-react";
+import { ArrowRight, ExternalLink, Search } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import Dropdown from "@/components/ui/dropdown";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SafeImage } from "@/components/ui/safe-image";
+import { SocialIcon } from "@/components/site/social-icon";
+import { platformLabel } from "@/lib/social-platforms";
 import { EASE, RevealPhoto, RevealText, Stagger, StaggerItem } from "@/components/site/motion";
 import { cn } from "@/lib/utils";
 
@@ -269,22 +272,35 @@ export function TeamCard({
   member,
 }: {
   member: {
-    name: string; role: string; bio: string;
+    name: string; role: string; bio: string; photoUrl?: string | null;
     links: Array<{ platform: string; url: string }>;
   };
 }) {
   const parts = member.name.replace(/\./g, "").split(" ").filter(Boolean);
-  const initials = (parts.length > 1 ? parts[0][0] + parts[1][0] : parts[0].slice(0, 1)).toUpperCase();
+  const initials = parts.slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  const monogram = (
+    <span
+      aria-hidden
+      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-muted font-display text-xl font-medium text-foreground"
+    >
+      {initials}
+    </span>
+  );
 
   return (
     <StaggerItem className="flex h-full flex-col rounded-xl border border-border bg-card p-6">
       <div className="flex items-center gap-4">
-        <span
-          aria-hidden
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-muted font-display text-xl font-medium text-foreground"
-        >
-          {initials}
-        </span>
+        {member.photoUrl ? (
+          <SafeImage
+            src={member.photoUrl}
+            alt=""
+            loading="lazy"
+            fallback={monogram}
+            className="h-14 w-14 shrink-0 rounded-lg object-cover"
+          />
+        ) : (
+          monogram
+        )}
         <div>
           <h3 className="font-display text-xl font-medium leading-tight tracking-tight text-foreground">{member.name}</h3>
           <p className="mt-1 text-sm text-primary-ink">{member.role}</p>
@@ -292,21 +308,18 @@ export function TeamCard({
       </div>
       <p className="mt-5 text-base leading-7 text-muted-foreground">{member.bio}</p>
       <div className="-ml-3 mt-auto flex items-center pt-4">
-        {member.links.map((link) => {
-          const Icon = link.platform === "github" ? Github : Linkedin;
-          return (
-            <a
-              key={link.platform}
-              href={link.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${member.name} on ${link.platform === "github" ? "GitHub" : "LinkedIn"}`}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground"
-            >
-              <Icon className="h-5 w-5" />
-            </a>
-          );
-        })}
+        {member.links.map((link) => (
+          <a
+            key={link.url}
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${member.name} on ${platformLabel(link.platform)}`}
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground"
+          >
+            <SocialIcon platform={link.platform} className="h-5 w-5" />
+          </a>
+        ))}
       </div>
     </StaggerItem>
   );
