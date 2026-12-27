@@ -1,3 +1,4 @@
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -271,7 +272,7 @@ export default async function ChapterLeadDashboard({ searchParams }: PageProps) 
                       <div className="flex justify-between items-start gap-2">
                         <h4 className="font-semibold text-sm text-foreground">{announcement.title}</h4>
                         <span className="text-xs text-muted-foreground">
-                          {new Date(announcement.created_at).toLocaleDateString()}
+                          {new Date(announcement.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: SITE_TIME_ZONE })}
                         </span>
                       </div>
                       {announcement.body && (
@@ -313,7 +314,7 @@ export default async function ChapterLeadDashboard({ searchParams }: PageProps) 
                         <div className="text-xs text-primary-ink">{event.category}</div>
                         <h4 className="font-semibold text-sm text-foreground mt-1">{event.title}</h4>
                         <div className="text-xs text-muted-foreground mt-1 flex items-center gap-2">
-                          <span>{new Date(event.start_at).toLocaleDateString()}</span>
+                          <span>{new Date(event.start_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: SITE_TIME_ZONE })}</span>
                           {event.location && (
                             <>
                               <span>•</span>

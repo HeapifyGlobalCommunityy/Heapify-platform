@@ -5,6 +5,7 @@
 // The actual submission goes to a server action; this component only
 // manages local UI state (open, pending, form value, my-submissions list).
 
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import { useState, useTransition, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Trophy, CalendarDays, ExternalLink, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
@@ -41,6 +42,7 @@ interface Props {
 function formatDate(dateStr: string | null): string {
   if (!dateStr) return "-";
   return new Date(dateStr).toLocaleDateString("en-US", {
+    timeZone: SITE_TIME_ZONE,
     month: "short", day: "numeric", year: "numeric",
   });
 }

@@ -1,3 +1,4 @@
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, ExternalLink, MapPin, Pencil, Video } from "lucide-react";
@@ -24,7 +25,7 @@ const statusStyles: Record<string, string> = {
 };
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(
+  return new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: SITE_TIME_ZONE }).format(
     new Date(value)
   );
 }

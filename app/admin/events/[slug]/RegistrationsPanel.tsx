@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import { useMemo, useState } from "react";
 import { Mail, Search, Users } from "lucide-react";
 import { ExportRegistrationsButton } from "@/components/events/ExportRegistrationsButton";
@@ -10,7 +11,7 @@ const statuses = ["all", "registered", "waitlisted", "attended", "cancelled"] as
 type FilterStatus = (typeof statuses)[number];
 
 function formatDateTime(value: string) {
-  return new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(
+  return new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: SITE_TIME_ZONE }).format(
     new Date(value)
   );
 }

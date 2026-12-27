@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import { useMemo, useState } from "react";
 import type { ApplicationStatus } from "@/lib/types/database";
 import { SubmissionStatusControl } from "./SubmissionStatusControl";
@@ -98,7 +99,7 @@ export function SubmissionFilters({ submissions }: { submissions: Submission[] }
                     {formatLabel(submission.form_type)}
                   </p>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    {new Date(submission.created_at).toLocaleString()}
+                    {new Date(submission.created_at).toLocaleString("en", { dateStyle: "medium", timeStyle: "short", timeZone: SITE_TIME_ZONE })}
                   </p>
                 </div>
                 <SubmissionStatusControl

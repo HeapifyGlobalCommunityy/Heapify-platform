@@ -15,6 +15,7 @@
 
 export const dynamic = "force-dynamic"; // ← prevents shared/static caching
 
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { SafeImage } from "@/components/ui/safe-image";
@@ -49,6 +50,7 @@ function rolePillClass(role: string): string {
 
 function formatMemberSince(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString("en-US", {
+    timeZone: SITE_TIME_ZONE,
     month: "long", year: "numeric",
   });
 }
@@ -326,7 +328,7 @@ export default async function ProfilePage() {
                   <div className="text-sm font-semibold text-amber-700">Challenge Winner</div>
                   {challenge.end_at && (
                     <div className="text-xs text-muted-foreground">
-                      {new Date(challenge.end_at).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
+                      {new Date(challenge.end_at).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: SITE_TIME_ZONE })}
                     </div>
                   )}
                   <div className="mt-0.5 max-w-[150px] truncate text-xs text-muted-foreground">
@@ -366,7 +368,7 @@ export default async function ProfilePage() {
                       </div>
                     )}
                     <div className="mt-0.5 text-xs text-muted-foreground">
-                      {new Date(awarded_at).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
+                      {new Date(awarded_at).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: SITE_TIME_ZONE })}
                     </div>
                   </div>
                 </div>
@@ -464,6 +466,7 @@ export default async function ProfilePage() {
                   </div>
                   <div className="mt-1 text-xs text-muted-foreground">
                     Submitted {new Date(sub.submitted_at).toLocaleDateString("en-US", {
+                      timeZone: SITE_TIME_ZONE,
                       month: "short", day: "numeric", year: "numeric",
                     })}
                   </div>

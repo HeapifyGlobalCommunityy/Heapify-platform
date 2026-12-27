@@ -14,6 +14,7 @@
 
 export const revalidate = 60;
 
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import { getEvents } from "@/lib/supabase/queries";
 import { EventsExplorer, SectionWrapper } from "@/components/site/ui";
 
@@ -50,6 +51,7 @@ function computeEventStatus(db_status: string, start_at: string, end_at: string 
 // Helper to extract date (e.g., "12 Jul 2026")
 function formatEventDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString("en-US", {
+    timeZone: SITE_TIME_ZONE,
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -58,11 +60,12 @@ function formatEventDate(dateStr: string): string {
 
 // Helper to extract time (e.g., "6:00 PM")
 function formatEventTime(dateStr: string): string {
-  return new Date(dateStr).toLocaleTimeString("en-US", {
+  return `${new Date(dateStr).toLocaleTimeString("en-US", {
+    timeZone: SITE_TIME_ZONE,
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
-  });
+  })} IST`;
 }
 
 type MappedEvent = {

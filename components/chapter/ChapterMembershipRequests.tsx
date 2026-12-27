@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import { useTransition } from "react";
 import { Check, X } from "lucide-react";
 import { reviewChapterMembership, type ChapterMembershipRequest } from "@/lib/actions/chapter-membership";
@@ -56,7 +57,7 @@ export function ChapterMembershipRequests({
                     {displayValue(request.payload.why_join)}
                   </p>
                   <p className="mt-3 text-xs text-muted-foreground">
-                    Submitted {new Date(request.created_at).toLocaleDateString()}
+                    Submitted {new Date(request.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: SITE_TIME_ZONE })}
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-2">

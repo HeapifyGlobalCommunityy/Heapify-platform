@@ -1,3 +1,4 @@
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import { Suspense } from "react";
 import Link from "next/link";
 import { brand, gemmaSprintDate, whatWeDo } from "@/lib/site-content";
@@ -32,7 +33,7 @@ function computeEventStatus(db_status: string, start_at: string, end_at: string 
 }
 
 function formatDate(d: string) {
-  return new Date(d).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
+  return new Date(d).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric", timeZone: SITE_TIME_ZONE });
 }
 
 export default async function HomePage() {

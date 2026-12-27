@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import Link from "next/link";
 import { motion, useInView } from "framer-motion";
 import { ArrowRight, ExternalLink, Github, Linkedin, Search } from "lucide-react";
@@ -628,7 +629,7 @@ export function CategoryResourcesClient({
             >
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="eyebrow text-muted-foreground">
-                  {new Date(resource.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                  {new Date(resource.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: SITE_TIME_ZONE })}
                 </span>
                 <ExternalLink className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary-ink transition-colors shrink-0" />
               </div>

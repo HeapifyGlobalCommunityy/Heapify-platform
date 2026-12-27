@@ -2,6 +2,7 @@
 // Server component - reads from Supabase directly, no client state.
 // Renders only audience='all' rows. Empty state is intentional and visible.
 
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import { getPublicAnnouncements } from "@/lib/supabase/queries";
 import { Stagger, StaggerItem } from "@/components/site/motion";
 
@@ -13,7 +14,7 @@ function timeAgo(dateStr: string): string {
   if (hrs < 24) return `${hrs}h ago`;
   const days = Math.floor(hrs / 24);
   if (days < 30) return `${days}d ago`;
-  return new Date(dateStr).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return new Date(dateStr).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: SITE_TIME_ZONE });
 }
 
 export default async function AnnouncementsSection() {

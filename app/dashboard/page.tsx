@@ -1,3 +1,4 @@
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -232,7 +233,7 @@ export default async function DashboardPage() {
                       {ev.title}
                     </h3>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Start Date: {new Date(ev.start_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                      Start Date: {new Date(ev.start_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: SITE_TIME_ZONE })}
                     </p>
                   </div>
                   <Button variant="ghost" asChild className="w-full justify-between mt-2 border border-border">
@@ -280,7 +281,7 @@ export default async function DashboardPage() {
                     <h4 className="font-display text-sm font-semibold">{b.name}</h4>
                     <p className="mt-1 text-xs text-muted-foreground">{b.description || "Earned badge"}</p>
                     <span className="mt-2 inline-block text-xs text-muted-foreground">
-                      Awarded: {new Date(item.awarded_at).toLocaleDateString()}
+                      Awarded: {new Date(item.awarded_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: SITE_TIME_ZONE })}
                     </span>
                   </div>
                 </div>

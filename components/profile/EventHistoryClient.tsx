@@ -6,6 +6,7 @@
 // a server action so pagination never exposes user_id on the client.
 // Starts with page 0 data passed from the server component as props.
 
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { CalendarDays, ArrowRight, Loader2 } from "lucide-react";
@@ -104,6 +105,7 @@ export default function EventHistoryClient({ initialRows, hasMoreInitially, user
               <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                 <CalendarDays className="h-3 w-3" />
                 {new Date(ev.start_at).toLocaleDateString("en-US", {
+                  timeZone: SITE_TIME_ZONE,
                   month: "short", day: "numeric", year: "numeric",
                 })}
               </div>
