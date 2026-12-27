@@ -133,7 +133,7 @@ export function EmailSignInForm({
           </div>
         )}
         {message && (
-          <div className="rounded-md bg-green-500/15 p-3 text-sm text-green-500">
+          <div className="rounded-md bg-green-500/15 p-3 text-sm text-green-700">
             {message}
           </div>
         )}
@@ -185,7 +185,7 @@ export function EmailSignInForm({
         </div>
       )}
       {message && (
-        <div className="rounded-md bg-green-500/15 p-3 text-sm text-green-500">
+        <div className="rounded-md bg-green-500/15 p-3 text-sm text-green-700">
           {message}
         </div>
       )}
