@@ -2,9 +2,10 @@
 
 import { useEffect } from "react";
 
-// Runs before first paint. Shows the splash once per browser session, only when
-// the visit starts on the home page, and never for reduced-motion visitors.
-const DECIDE = `try{if(location.pathname==="/"&&!sessionStorage.getItem("splash-seen")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.setAttribute("data-splash","")}sessionStorage.setItem("splash-seen","1")}catch(e){}`;
+// Runs before first paint, on full page loads only. So the splash plays once each
+// time the home page is opened or refreshed, never when moving between pages, and
+// never for reduced-motion visitors.
+const DECIDE = `try{if(location.pathname==="/"&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.setAttribute("data-splash","")}}catch(e){}`;
 
 const FINISHED_AFTER_MS = 2600;
 

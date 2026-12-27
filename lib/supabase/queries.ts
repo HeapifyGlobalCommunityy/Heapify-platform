@@ -169,7 +169,10 @@ export async function getEvents(page = 0, limit = 50) {
 
   return supabase
     .from("events")
-    .select("*")
+    // meeting_url and created_by are private (migration 017), so no select("*") here.
+    .select(
+      "id, slug, title, description, category, status, banner_url, start_at, end_at, location, is_virtual, agenda, speakers, capacity, chapter_id, created_at, is_hackathon, team_config, custom_questions"
+    )
     .order("start_at", { ascending: false })
     .range(from, to);
 }

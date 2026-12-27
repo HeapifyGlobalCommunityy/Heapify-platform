@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import Dropdown from "@/components/ui/dropdown";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SafeImage } from "@/components/ui/safe-image";
+import { EditLink } from "@/components/site/edit-link";
 import { SocialIcon } from "@/components/site/social-icon";
 import { platformLabel } from "@/lib/social-platforms";
 import { EASE, RevealPhoto, RevealText, Stagger, StaggerItem } from "@/components/site/motion";
@@ -270,7 +271,9 @@ export function ProjectCard({
 /* ─── TeamCard ───────────────────────────────────────────────── */
 export function TeamCard({
   member,
+  editHref,
 }: {
+  editHref?: string;
   member: {
     name: string; role: string; bio: string; photoUrl?: string | null;
     links: Array<{ platform: string; url: string }>;
@@ -305,6 +308,7 @@ export function TeamCard({
           <h3 className="font-display text-xl font-medium leading-tight tracking-tight text-foreground">{member.name}</h3>
           <p className="mt-1 text-sm text-primary-ink">{member.role}</p>
         </div>
+        {editHref && <EditLink href={editHref} name={member.name} className="ml-auto self-start" />}
       </div>
       <p className="mt-5 text-base leading-7 text-muted-foreground">{member.bio}</p>
       <div className="-ml-3 mt-auto flex items-center pt-4">

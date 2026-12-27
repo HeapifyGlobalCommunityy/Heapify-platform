@@ -1,12 +1,17 @@
 "use client";
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import { TurnstileWidget } from "@/components/captcha/turnstile-widget";
 import { CTAComponent, SectionWrapper } from "@/components/site/ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+const captchaEnabled = !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+
 export default function Page() {
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -44,7 +49,7 @@ export default function Page() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, captchaToken }),
       });
 
       const data = await res.json();
@@ -74,6 +79,9 @@ export default function Page() {
       });
     } finally {
       setIsLoading(false);
+      // Each captcha answer works once, so ask for a new one
+      setCaptchaToken(null);
+      setCaptchaKey((key) => key + 1);
     }
   };
 
@@ -154,10 +162,12 @@ export default function Page() {
               />
             </div>
 
+            {captchaEnabled && <TurnstileWidget key={captchaKey} action="contact" onTokenChange={setCaptchaToken} />}
+
             <div className="flex items-center justify-between gap-4">
               <Button
                 type="submit"
-                disabled={isLoading}
+                disabled={isLoading || (captchaEnabled && !captchaToken)}
                 className="w-full sm:w-auto"
               >
                 {isLoading ? "Sending..." : "Send Message"}

@@ -2,10 +2,9 @@
 // Server action for event registration.
 //
 // Tables affected: event_registrations (INSERT only)
-// RLS status: ✅ RLS is enabled on event_registrations with:
-//   - "users insert own registrations" FOR INSERT WITH CHECK (auth.uid() = user_id)
-// This server action is correct both now and after RLS is active - user_id
-// always comes from the server session, never from the client.
+// Access: members can't write to event_registrations directly (migration 017).
+// The insert uses the service role, and user_id always comes from the server
+// session, never from the client.
 //
 // Dependencies:
 // 1. The event must exist in the Supabase `events` table by slug.
@@ -59,7 +58,7 @@ export async function registerForEvent(
 
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) {
-    redirect(`/login?next=/events/${eventSlug}?register=true`);
+    redirect(`/login?redirectTo=${encodeURIComponent(`/events/${eventSlug}?register=true`)}`);
   }
 
   // 2. Look up the event's UUID by slug
@@ -67,7 +66,7 @@ export async function registerForEvent(
   //    this returns null and we surface a clear message.
   const { data: event, error: eventError } = await supabase
     .from("events")
-    .select("id, capacity, status")
+    .select("id, capacity, status, start_at, end_at")
     .eq("slug", eventSlug)
     .maybeSingle();
 
@@ -89,6 +88,11 @@ export async function registerForEvent(
       success: false,
       error: "This event has been cancelled and is no longer accepting registrations.",
     };
+  }
+
+  // 2c. Neither can events that are over
+  if (new Date(event.end_at ?? event.start_at) < new Date()) {
+    return { success: false, error: "Registration is closed for this event." };
   }
 
   // 3. Application-level check for duplicate registration
@@ -131,7 +135,9 @@ export async function registerForEvent(
 
   // 6. Insert into event_registrations
   //    user_id = user.id (session-derived - never from client)
-  const { error: insertError } = await supabase
+  //    Members can't write to this table themselves (migration 017), so the
+  //    checks above can't be skipped by calling the database directly.
+  const { error: insertError } = await (adminClient ?? supabase)
     .from("event_registrations")
     .insert({
       event_id: event.id,
@@ -936,7 +942,8 @@ export async function getAdminEventDetail(
 ): Promise<AdminEventDetail | null> {
   const { supabase } = await requireRole(["core_team", "super_admin"]);
 
-  const { data, error } = await supabase
+  // meeting_url is only readable with the service role (migration 017).
+  const { data, error } = await (adminClient ?? supabase)
     .from("events")
     .select(
       "id, slug, title, description, banner_url, category, status, start_at, end_at, is_virtual, meeting_url, location, capacity, is_hackathon, chapter_id, agenda, speakers, chapter:chapters(id, name), registrations:event_registrations(count)"

@@ -22,6 +22,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getEventBySlug } from "@/lib/supabase/queries";
 import EventDetailClient from "@/components/events/EventDetailClient";
 import { eventCatalog } from "@/lib/site-content";
+import { isSiteAdmin } from "@/lib/auth/authorization";
 import { canExportEventRegistrations } from "@/lib/auth/event-registration-export";
 
 // Helper to format database category enum value to UI label
@@ -186,6 +187,11 @@ export default async function EventDetailPage({
     }
   }
 
+  // Whoever can export registrations can also edit the event, from their own area.
+  const editHref = canExportRegistrations
+    ? `${(await isSiteAdmin()) ? "/admin" : "/chapter"}/events/${slug}/edit`
+    : undefined;
+
   // Fallback to static related events if database returns none
   if (related.length === 0) {
     related = eventCatalog
@@ -263,6 +269,7 @@ export default async function EventDetailPage({
       isPast={isPast}
       initialRegistering={initialRegistering}
       canExportRegistrations={canExportRegistrations}
+      editHref={editHref}
     />
   );
 }

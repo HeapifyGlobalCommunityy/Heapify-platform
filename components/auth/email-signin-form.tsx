@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { EmailField, FormNotice, PasswordChecklist, PasswordField } from "@/components/auth/fields";
+import { isStrongPassword, isValidEmail, safeNextPath } from "@/lib/validation";
 
 type EmailSignInFormProps = {
   mode?: "login" | "signup";
@@ -19,7 +21,8 @@ export function EmailSignInForm({
   onCaptchaReset,
 }: EmailSignInFormProps) {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-  const [email, setEmail] = useState("");
+  const [emailInput, setEmail] = useState("");
+  const email = emailInput.trim();
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [isForgotPassword, setIsForgotPassword] = useState(false);
@@ -30,7 +33,18 @@ export function EmailSignInForm({
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirectTo");
 
+  const captchaMissing = process.env.NODE_ENV !== "development" && !!siteKey && !captchaToken;
+  // The button stays locked until every field is acceptable. Existing members may
+  // have older, shorter passwords, so strength is only checked when signing up.
+  const locked =
+    isLoading ||
+    captchaMissing ||
+    !isValidEmail(email) ||
+    (!isForgotPassword &&
+      (mode === "signup" ? fullName.trim().length < 2 || !isStrongPassword(password) : !password));
+
   const handleAuth = async (action: "login" | "signup") => {
+    if (locked) return;
     setIsLoading(true);
     setError(null);
     setMessage(null);
@@ -90,14 +104,16 @@ export function EmailSignInForm({
           options: {
             emailRedirectTo: `${location.origin}/auth/callback`,
             data: {
-              full_name: fullName,
+              full_name: fullName.trim(),
             },
           },
         });
 
         if (signUpError) {
           console.error("Signup error (not shown to user):", signUpError.message);
-          setError("If this email isn't already registered, check your inbox to confirm your account.");
+          setError(signUpError.code === "weak_password"
+            ? "Choose a stronger password. This one is too easy to guess."
+            : "If this email isn't already registered, check your inbox to confirm your account.");
           onCaptchaReset();
         } else {
           setMessage("If this email isn't already registered, check your inbox to confirm your account.");
@@ -110,10 +126,12 @@ export function EmailSignInForm({
         });
 
         if (signInError) {
-          setError("Invalid email or password.");
+          setError(signInError.code === "email_not_confirmed"
+            ? "Confirm your email first. We sent you a link when you signed up."
+            : "Invalid email or password.");
           onCaptchaReset();
         } else {
-          window.location.href = redirectTo || "/dashboard";
+          window.location.href = safeNextPath(redirectTo);
         }
       }
     } catch (err: unknown) {
@@ -124,78 +142,49 @@ export function EmailSignInForm({
     }
   };
 
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    handleAuth(mode);
+  };
+
+  const switchForm = (forgot: boolean) => {
+    setIsForgotPassword(forgot);
+    setError(null);
+    setMessage(null);
+  };
+
   if (isForgotPassword) {
     return (
-      <div className="grid gap-4" suppressHydrationWarning={true}>
-        {error && (
-          <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
-            {error}
-          </div>
-        )}
-        {message && (
-          <div className="rounded-md bg-green-500/15 p-3 text-sm text-green-700">
-            {message}
-          </div>
-        )}
-
-        <div className="grid gap-2">
-          <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            type="email"
-            placeholder="m@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            disabled={isLoading}
-            required
-          />
-        </div>
-
-        <div className="flex flex-col gap-4 mt-2">
-          <Button
-            onClick={() => handleAuth(mode)}
-            disabled={isLoading || !email || (siteKey ? !captchaToken : false)}
-            className="w-full"
-          >
-            {isLoading ? "Sending..." : "Send Reset Link"}
-          </Button>
-          <div className="text-center text-sm text-muted-foreground">
-            <button
-              type="button"
-              onClick={() => {
-                setIsForgotPassword(false);
-                setError(null);
-                setMessage(null);
-              }}
-              className="underline hover:text-foreground"
-            >
-              Back to Sign In
-            </button>
-          </div>
-        </div>
-      </div>
+      <form className="grid gap-4" onSubmit={submit} noValidate>
+        <FormNotice tone="error">{error}</FormNotice>
+        <FormNotice tone="success">{message}</FormNotice>
+        <EmailField value={emailInput} onChange={setEmail} disabled={isLoading} />
+        <Button type="submit" disabled={locked} className="mt-2 w-full">
+          {isLoading ? "Sending..." : "Send reset link"}
+        </Button>
+        <button
+          type="button"
+          onClick={() => switchForm(false)}
+          className="text-sm text-muted-foreground underline hover:text-foreground"
+        >
+          Back to sign in
+        </button>
+      </form>
     );
   }
 
   return (
-    <div className="grid gap-4" suppressHydrationWarning={true}>
-      {error && (
-        <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
-          {error}
-        </div>
-      )}
-      {message && (
-        <div className="rounded-md bg-green-500/15 p-3 text-sm text-green-700">
-          {message}
-        </div>
-      )}
+    <form className="grid gap-4" onSubmit={submit} noValidate>
+      <FormNotice tone="error">{error}</FormNotice>
+      <FormNotice tone="success">{message}</FormNotice>
 
       {mode === "signup" && (
         <div className="grid gap-2">
-          <Label htmlFor="fullName">Full Name</Label>
+          <Label htmlFor="fullName">Full name</Label>
           <Input
             id="fullName"
-            type="text"
+            autoComplete="name"
+            maxLength={80}
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             disabled={isLoading}
@@ -204,76 +193,36 @@ export function EmailSignInForm({
         </div>
       )}
 
-      <div className="grid gap-2">
-        <Label htmlFor="email">Email</Label>
-        <Input
-          id="email"
-          type="email"
-          placeholder="m@example.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          disabled={isLoading}
-          required
-        />
-      </div>
-      <div className="grid gap-2">
-        <div className="flex items-center justify-between">
-          <Label htmlFor="password">Password</Label>
-          {mode === "login" && (
+      <EmailField value={emailInput} onChange={setEmail} disabled={isLoading} />
+
+      <PasswordField
+        isNew={mode === "signup"}
+        value={password}
+        onChange={setPassword}
+        disabled={isLoading}
+        action={
+          mode === "login" && (
             <button
               type="button"
-              onClick={() => {
-                setIsForgotPassword(true);
-                setError(null);
-                setMessage(null);
-              }}
-              className="text-xs text-muted-foreground hover:text-foreground underline transition-colors"
+              onClick={() => switchForm(true)}
+              className="text-sm text-muted-foreground underline transition-colors hover:text-foreground"
             >
               Forgot password?
             </button>
-          )}
-        </div>
-        <Input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          disabled={isLoading}
-          required
-        />
-      </div>
-      <div className="flex flex-col gap-4 mt-2">
-        <Button
-          onClick={() => handleAuth(mode)}
-          disabled={
-            isLoading ||
-            !email ||
-            !password ||
-            (process.env.NODE_ENV !== "development" && siteKey ? !captchaToken : false) ||
-            (mode === "signup" && !fullName)
-          }
-          className="w-full"
-        >
-          {isLoading ? "Loading..." : mode === "login" ? "Sign In" : "Create Account"}
-        </Button>
-        <div className="text-center text-sm text-muted-foreground">
-          {mode === "login" ? (
-            <>
-              Don&apos;t have an account?{" "}
-              <a href="/signup" className="underline hover:text-foreground">
-                Sign up
-              </a>
-            </>
-          ) : (
-            <>
-              Already have an account?{" "}
-              <a href="/login" className="underline hover:text-foreground">
-                Sign in
-              </a>
-            </>
-          )}
-        </div>
-      </div>
-    </div>
+          )
+        }
+      />
+      {mode === "signup" && <PasswordChecklist value={password} />}
+
+      <Button type="submit" disabled={locked} className="mt-2 w-full">
+        {isLoading ? "Please wait..." : mode === "login" ? "Sign in" : "Create account"}
+      </Button>
+      <p className="text-center text-sm text-muted-foreground">
+        {mode === "login" ? "Don't have an account? " : "Already have an account? "}
+        <a href={mode === "login" ? "/signup" : "/login"} className="underline hover:text-foreground">
+          {mode === "login" ? "Sign up" : "Sign in"}
+        </a>
+      </p>
+    </form>
   );
 }

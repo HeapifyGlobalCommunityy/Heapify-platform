@@ -1,4 +1,5 @@
 import { getEventManager } from "@/lib/auth/event-management";
+import { adminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { SectionWrapper } from "@/components/site/ui";
@@ -23,8 +24,9 @@ export default async function EditEventPage({ params }: PageProps) {
     redirect("/login");
   }
 
-  // 2. Fetch target event by slug
-  const { data: event, error: eventError } = await supabase
+  // 2. Fetch target event by slug. meeting_url is only readable with the
+  //    service role; nothing is shown until the check in step 3 passes.
+  const { data: event, error: eventError } = await (adminClient ?? supabase)
     .from("events")
     .select("id, title, description, banner_url, start_at, end_at, is_virtual, meeting_url, location, capacity, slug, chapter_id")
     .eq("slug", slug)

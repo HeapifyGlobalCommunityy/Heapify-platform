@@ -7,6 +7,7 @@ import {
   Calendar,
   Clock,
   MapPin,
+  Pencil,
   Ticket,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -91,6 +92,7 @@ interface Props {
   isPast: boolean;
   initialRegistering: boolean;
   canExportRegistrations: boolean;
+  editHref?: string;
 }
 
 export default function EventDetailClient({
@@ -101,6 +103,7 @@ export default function EventDetailClient({
   isPast,
   initialRegistering,
   canExportRegistrations,
+  editHref,
 }: Props) {
   const [isRegistering, setIsRegistering] = useState(initialRegistering);
 
@@ -390,7 +393,14 @@ export default function EventDetailClient({
                 )}
 
                 {canExportRegistrations && (
-                  <div className="border-t border-border pt-4 mt-2">
+                  <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-border pt-4">
+                    {editHref && (
+                      <Button variant="ghost" size="sm" asChild>
+                        <Link href={editHref}>
+                          <Pencil className="h-4 w-4" /> Edit event
+                        </Link>
+                      </Button>
+                    )}
                     <ExportRegistrationsButton slug={event.slug} />
                   </div>
                 )}

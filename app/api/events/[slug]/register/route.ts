@@ -1,5 +1,6 @@
 import { countTakenSeats } from "@/lib/supabase/registrations";
 import { NextRequest, NextResponse } from "next/server";
+import { adminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 interface TeamMember {
@@ -354,11 +355,10 @@ export async function POST(
   }
 
   // ---------------------------------------------------------------------
-  // 8. Insert. RLS's `with check (auth.uid() = user_id)` is the real
-  //    enforcement - this insert will fail at the DB level if user_id
-  //    doesn't match the session, even if something upstream is wrong.
+  // 8. Insert with the service role: members can't write to this table
+  //    directly (migration 017). user_id comes from the verified session.
   // ---------------------------------------------------------------------
-  const { data: registration, error: insertError } = await supabase
+  const { data: registration, error: insertError } = await (adminClient ?? supabase)
     .from("event_registrations")
     .insert({
       event_id: event.id,

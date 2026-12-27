@@ -4,8 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormNotice, PasswordChecklist, PasswordField } from "@/components/auth/fields";
+import { isStrongPassword } from "@/lib/validation";
 import { HeapifyLogo } from "@/components/layout/logo";
 import { AnimatedNetworkBackground } from "@/components/site/background";
 import { motion } from "framer-motion";
@@ -18,22 +18,14 @@ export default function ResetPasswordPage() {
   const [success, setSuccess] = useState(false);
   const router = useRouter();
 
+  const mismatch = confirmPassword !== "" && confirmPassword !== password;
+  const locked = isLoading || !isStrongPassword(password) || confirmPassword !== password;
+
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (locked) return;
     setIsLoading(true);
     setError(null);
-
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.");
-      setIsLoading(false);
-      return;
-    }
-
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
-      setIsLoading(false);
-      return;
-    }
 
     const supabase = createClient();
     if (!supabase) {
@@ -48,7 +40,11 @@ export default function ResetPasswordPage() {
       });
 
       if (updateError) {
-        setError(updateError.message);
+        setError(
+          updateError.name === "AuthSessionMissingError"
+            ? "This link has expired. Request a new one from the sign-in page."
+            : updateError.message
+        );
       } else {
         setSuccess(true);
         setTimeout(() => {
@@ -86,47 +82,23 @@ export default function ResetPasswordPage() {
 
         <div className="rounded-xl border border-border bg-card p-8 shadow-warm-lg">
           {success ? (
-            <div className="rounded-md bg-green-500/15 p-3 text-sm text-green-700 text-center">
-              Password updated successfully! Redirecting to dashboard...
-            </div>
+            <FormNotice tone="success">Password updated. Taking you to your dashboard...</FormNotice>
           ) : (
-            <form onSubmit={handleResetPassword} className="grid gap-4">
-              {error && (
-                <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
-                  {error}
-                </div>
-              )}
-
-              <div className="grid gap-2">
-                <Label htmlFor="password">New Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={isLoading}
-                  required
-                />
-              </div>
-
-              <div className="grid gap-2">
-                <Label htmlFor="confirmPassword">Confirm Password</Label>
-                <Input
-                  id="confirmPassword"
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  disabled={isLoading}
-                  required
-                />
-              </div>
-
-              <Button
-                type="submit"
-                disabled={isLoading || !password || !confirmPassword}
-                className="w-full mt-2"
-              >
-                {isLoading ? "Updating..." : "Update Password"}
+            <form onSubmit={handleResetPassword} className="grid gap-4" noValidate>
+              <FormNotice tone="error">{error}</FormNotice>
+              <PasswordField label="New password" isNew value={password} onChange={setPassword} disabled={isLoading} />
+              <PasswordChecklist value={password} />
+              <PasswordField
+                id="confirmPassword"
+                label="Confirm password"
+                isNew
+                value={confirmPassword}
+                onChange={setConfirmPassword}
+                disabled={isLoading}
+                error={mismatch ? "The passwords do not match." : null}
+              />
+              <Button type="submit" disabled={locked} className="mt-2 w-full">
+                {isLoading ? "Updating..." : "Update password"}
               </Button>
             </form>
           )}
