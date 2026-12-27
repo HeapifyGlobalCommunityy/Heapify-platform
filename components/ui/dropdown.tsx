@@ -55,7 +55,7 @@ export default function Dropdown({
         onClick={() => setIsOpen(!isOpen)}
         className={
           buttonClassName ||
-          "flex w-full items-center justify-between rounded-xl border border-border/80 bg-card px-3 py-2.5 text-left text-sm text-foreground focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all duration-150 hover:border-border"
+          "flex w-full items-center justify-between rounded-xl border border-border bg-card px-3 py-2.5 text-left text-sm text-foreground focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all duration-150 hover:border-border"
         }
       >
         <div className="flex items-center gap-2 overflow-hidden mr-2">
@@ -66,7 +66,7 @@ export default function Dropdown({
         </div>
         <ChevronDown
           className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform duration-200 ${
-            isOpen ? "rotate-180 text-primary" : ""
+            isOpen ? "rotate-180 text-primary-ink" : ""
           }`}
         />
       </button>
@@ -79,7 +79,7 @@ export default function Dropdown({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
-            className="absolute z-[9999] mt-1.5 max-h-60 w-full overflow-auto rounded-xl border border-border/70 bg-card p-1.5 shadow-warm-lg backdrop-blur-xl focus:outline-none"
+            className="absolute z-[9999] mt-1.5 max-h-60 w-full overflow-auto rounded-xl border border-border bg-card p-1.5 shadow-warm-lg focus:outline-none"
           >
             {normalizedOptions.map((opt) => {
               const isSelected = opt.value === value;
@@ -92,12 +92,12 @@ export default function Dropdown({
                   }}
                   className={`flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-sm transition-all duration-150 ${
                     isSelected
-                      ? "bg-primary/10 text-primary font-medium"
+                      ? "bg-primary/10 text-primary-ink font-medium"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
                 >
                   <span>{opt.label}</span>
-                  {isSelected && <Check className="h-4 w-4 text-primary shrink-0" />}
+                  {isSelected && <Check className="h-4 w-4 text-primary-ink shrink-0" />}
                 </li>
               );
             })}
