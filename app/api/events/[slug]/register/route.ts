@@ -1,3 +1,4 @@
+import { countTakenSeats } from "@/lib/supabase/registrations";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
@@ -70,14 +71,18 @@ function normalizeTeamConfig(rawConfig: unknown): NormalizedTeamConfig | null {
       ? config.team_min
       : typeof config.minSize === "number"
         ? config.minSize
-        : null;
+        : typeof config.min_size === "number"
+          ? config.min_size
+          : null;
 
   const teamMax =
     typeof config.team_max === "number"
       ? config.team_max
       : typeof config.maxSize === "number"
         ? config.maxSize
-        : null;
+        : typeof config.max_size === "number"
+          ? config.max_size
+          : null;
 
   if (soloAllowed === null || teamMin === null || teamMax === null) {
     return null;
@@ -334,11 +339,7 @@ export async function POST(
   let registrationStatus: "registered" | "waitlisted" = "registered";
 
   if (event.capacity != null && event.capacity > 0) {
-    const { count, error: countError } = await supabase
-      .from("event_registrations")
-      .select("id", { count: "exact", head: true })
-      .eq("event_id", event.id)
-      .in("status", ["registered", "attended"]);
+    const { count, error: countError } = await countTakenSeats(event.id);
 
     if (countError) {
       return NextResponse.json(
