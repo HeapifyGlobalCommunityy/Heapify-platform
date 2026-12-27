@@ -5,6 +5,7 @@
 // The actual submission goes to a server action; this component only
 // manages local UI state (open, pending, form value, my-submissions list).
 
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import { useState, useTransition, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Trophy, CalendarDays, ExternalLink, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
@@ -41,6 +42,7 @@ interface Props {
 function formatDate(dateStr: string | null): string {
   if (!dateStr) return "-";
   return new Date(dateStr).toLocaleDateString("en-US", {
+    timeZone: SITE_TIME_ZONE,
     month: "short", day: "numeric", year: "numeric",
   });
 }
@@ -49,10 +51,10 @@ function StatusPill({ status }: { status: "active" | "past" }) {
   return (
     <span
       className={[
-        "rounded-full border px-3 py-1 text-[11px] font-medium",
+        "rounded-md border px-3 py-1 text-xs font-medium",
         status === "active"
-          ? "border-primary/30 bg-primary/10 text-primary"
-          : "border-border/80 bg-muted/50 text-muted-foreground",
+          ? "border-primary/30 bg-primary/10 text-primary-ink"
+          : "border-border bg-muted/50 text-muted-foreground",
       ].join(" ")}
     >
       {status === "active" ? "Active" : "Past"}
@@ -99,22 +101,15 @@ export default function ChallengeCard({ challenge, isAuthenticated, initialSubmi
   const isDisabled = isPending || submitStatus === "pending";
 
   return (
-    // Match EventCard: same border, bg, hover lift, radial hover-glow
     <motion.article
-      whileHover={{ y: -7 }}
       transition={{ duration: 0.25 }}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card p-6 shadow-warm transition-all duration-300 hover:border-primary/35 hover:shadow-warm-lg hover:-translate-y-1"
+      className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card p-6 shadow-warm transition-all duration-300 hover:border-foreground/40 hover:shadow-warm-lg"
     >
-      {/* Radial hover glow - identical to EventCard */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,122,0,0.16),transparent_36%),radial-gradient(circle_at_bottom_left,rgba(59,130,246,0.08),transparent_30%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
       {/* Card header */}
       <div className="relative flex items-start justify-between gap-4">
         <div>
-          <div className="text-[11px] font-mono uppercase tracking-[0.28em] text-muted-foreground">
-            Monthly Challenge
-          </div>
-          <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight">
+          <h3 className="font-display text-2xl font-semibold tracking-tight">
             {challenge.title}
           </h3>
         </div>
@@ -130,13 +125,13 @@ export default function ChallengeCard({ challenge, isAuthenticated, initialSubmi
 
       {/* Meta row */}
       <div className="relative mt-5 flex flex-wrap gap-3 text-xs text-muted-foreground">
-        <div className="flex items-center gap-2 rounded-xl border border-glass-border bg-glass-bg px-3 py-2">
-          <CalendarDays className="h-3.5 w-3.5 text-primary" />
+        <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2">
+          <CalendarDays className="h-3.5 w-3.5 text-primary-ink" />
           <span>{formatDate(challenge.start_at)} - {formatDate(challenge.end_at)}</span>
         </div>
         {submissionCount > 0 && (
-          <div className="flex items-center gap-2 rounded-xl border border-glass-border bg-glass-bg px-3 py-2">
-            <ExternalLink className="h-3.5 w-3.5 text-primary" />
+          <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2">
+            <ExternalLink className="h-3.5 w-3.5 text-primary-ink" />
             <span>{submissionCount} submission{submissionCount !== 1 ? "s" : ""}</span>
           </div>
         )}
@@ -144,7 +139,7 @@ export default function ChallengeCard({ challenge, isAuthenticated, initialSubmi
 
       {/* Winner badge */}
       {challenge.winner && (
-        <div className="relative mt-4 flex items-center gap-2 rounded-xl border border-amber-500/20 bg-amber-500/8 px-3 py-2 text-xs text-amber-400">
+        <div className="relative mt-4 flex items-center gap-2 rounded-xl border border-amber-500/20 bg-amber-500/8 px-3 py-2 text-xs text-amber-700">
           <Trophy className="h-3.5 w-3.5 shrink-0" />
           <span>Winner: <span className="font-semibold">@{challenge.winner.username}</span></span>
         </div>
@@ -183,7 +178,7 @@ export default function ChallengeCard({ challenge, isAuthenticated, initialSubmi
 
                       {/* Success state */}
                       {submitStatus === "success" && (
-                        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/8 px-3 py-2.5 text-sm text-emerald-400">
+                        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/8 px-3 py-2.5 text-sm text-emerald-700">
                           <CheckCircle2 className="h-4 w-4 shrink-0" />
                           Submitted! You can add another entry below.
                         </div>
@@ -191,7 +186,7 @@ export default function ChallengeCard({ challenge, isAuthenticated, initialSubmi
 
                       {/* Error state */}
                       {submitStatus === "error" && submitError && (
-                        <div className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/8 px-3 py-2.5 text-sm text-red-400">
+                        <div className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/8 px-3 py-2.5 text-sm text-red-700">
                           <AlertCircle className="h-4 w-4 shrink-0" />
                           {submitError}
                         </div>
@@ -225,7 +220,7 @@ export default function ChallengeCard({ challenge, isAuthenticated, initialSubmi
                     </>
                   ) : (
                     /* Not authenticated - call to action */
-                    <div className="rounded-xl border border-border/80 bg-muted/30 p-4 text-center space-y-3">
+                    <div className="rounded-xl border border-border bg-muted/30 p-4 text-center space-y-3">
                       <p className="text-sm text-muted-foreground">
                         Sign in to submit an entry for this challenge.
                       </p>

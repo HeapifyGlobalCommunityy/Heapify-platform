@@ -11,11 +11,10 @@ export default async function AdminNewEventPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SectionWrapper
-        eyebrow="Admin / Events"
+      <SectionWrapper page
         title="Create New Event"
         description="Publish a community event, workshop, or hackathon. Global events are community-wide unless scoped to a chapter."
-        className="pt-36 pb-20"
+        className="pb-20"
       >
         <Link
           href="/admin/events"

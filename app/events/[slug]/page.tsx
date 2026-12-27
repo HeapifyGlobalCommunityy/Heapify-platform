@@ -15,6 +15,8 @@
 
 export const dynamic = "force-dynamic";
 
+import { countTakenSeats } from "@/lib/supabase/registrations";
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getEventBySlug } from "@/lib/supabase/queries";
@@ -55,6 +57,7 @@ function computeEventStatus(db_status: string, start_at: string, end_at: string 
 // Helper to extract date (e.g., "12 Jul 2026")
 function formatEventDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString("en-US", {
+    timeZone: SITE_TIME_ZONE,
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -63,11 +66,23 @@ function formatEventDate(dateStr: string): string {
 
 // Helper to extract time (e.g., "6:00 PM")
 function formatEventTime(dateStr: string): string {
-  return new Date(dateStr).toLocaleTimeString("en-US", {
+  return `${new Date(dateStr).toLocaleTimeString("en-US", {
+    timeZone: SITE_TIME_ZONE,
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
-  });
+  })} IST`;
+}
+
+// The event form saves min_size/max_size; the registration UI reads minSize/maxSize.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function normalizeTeamConfig(raw: any) {
+  if (!raw) return null;
+  return {
+    minSize: raw.minSize ?? raw.min_size ?? raw.team_min ?? 1,
+    maxSize: raw.maxSize ?? raw.max_size ?? raw.team_max ?? 5,
+    allowSolo: raw.allowSolo ?? raw.solo_allowed ?? true,
+  };
 }
 
 export default async function EventDetailPage({
@@ -124,14 +139,9 @@ export default async function EventDetailPage({
   const supabase = await createClient();
   let registeredCount = 0;
   if (ev.capacity != null && ev.capacity > 0) {
-    if (supabase) {
-      const { count, error: countError } = await supabase
-        .from("event_registrations")
-          .select("id", { count: "exact", head: true })
-        .eq("event_id", ev.id);
-      if (!countError && count !== null) {
-        registeredCount = count;
-      }
+    const { count, error: countError } = await countTakenSeats(ev.id);
+    if (!countError && count !== null) {
+      registeredCount = count;
     }
   }
 
@@ -234,7 +244,7 @@ export default async function EventDetailPage({
     bannerUrl: ev.banner_url || null,
     // Always normalize to null - never undefined - so RegistrationForm's
     // optional-chaining on teamConfig?.allowSolo never throws.
-    teamConfig: ev.team_config || null,
+    teamConfig: normalizeTeamConfig(ev.team_config),
     customQuestions: ev.custom_questions || [],
   };
 

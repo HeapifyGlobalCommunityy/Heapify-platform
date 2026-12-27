@@ -1,3 +1,4 @@
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, ExternalLink, MapPin, Pencil, Video } from "lucide-react";
@@ -17,14 +18,14 @@ interface PageProps {
 }
 
 const statusStyles: Record<string, string> = {
-  upcoming: "border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-300",
-  ongoing: "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300",
+  upcoming: "border-blue-500/30 bg-blue-500/10 text-blue-600",
+  ongoing: "border-emerald-500/30 bg-emerald-500/10 text-emerald-600",
   completed: "border-border bg-muted text-muted-foreground",
-  cancelled: "border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-300",
+  cancelled: "border-red-500/30 bg-red-500/10 text-red-600",
 };
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(
+  return new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: SITE_TIME_ZONE }).format(
     new Date(value)
   );
 }
@@ -62,11 +63,10 @@ export default async function AdminEventDetailPage({ params }: PageProps) {
   ];
 
   return (
-    <SectionWrapper
-      eyebrow="Admin / Events"
+    <SectionWrapper page
       title={event.title}
       description="Review event details, operational metrics, and attendee registrations."
-      className="pt-36 pb-20"
+      className="pb-20"
     >
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link
@@ -85,14 +85,14 @@ export default async function AdminEventDetailPage({ params }: PageProps) {
           />
           <Link
             href={`/admin/events/${event.slug}/edit`}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-foreground/20 px-3 text-xs font-medium transition-colors hover:border-primary/50 hover:text-primary"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-foreground/20 px-3 text-xs font-medium transition-colors hover:border-foreground/40 hover:text-primary-ink"
           >
             <Pencil className="h-3.5 w-3.5" /> Edit
           </Link>
           <Link
             href={`/events/${event.slug}`}
             target="_blank"
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-foreground/20 px-3 text-xs font-medium transition-colors hover:border-primary/50 hover:text-primary"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-foreground/20 px-3 text-xs font-medium transition-colors hover:border-foreground/40 hover:text-primary-ink"
           >
             <ExternalLink className="h-3.5 w-3.5" /> Public view
           </Link>
@@ -101,9 +101,9 @@ export default async function AdminEventDetailPage({ params }: PageProps) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="rounded-[1.5rem] border border-glass-border bg-glass-bg p-6 backdrop-blur-xl lg:col-span-2">
+        <div className="rounded-xl border border-border bg-card p-6 lg:col-span-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className={cn("rounded-full border px-3 py-1 text-xs font-medium capitalize", statusStyles[event.status])}>
+            <span className={cn("rounded-md border px-3 py-1 text-xs font-medium capitalize", statusStyles[event.status])}>
               {event.status}
             </span>
             <span className="text-xs capitalize text-muted-foreground">
@@ -116,15 +116,15 @@ export default async function AdminEventDetailPage({ params }: PageProps) {
           </p>
           <div className="mt-4 flex flex-wrap gap-6 text-sm">
             <span className="inline-flex items-center gap-2 text-muted-foreground">
-              <CalendarDays className="h-4 w-4 text-primary" />
+              <CalendarDays className="h-4 w-4 text-primary-ink" />
               {formatDate(event.start_at)}
               {event.end_at ? ` - ${formatDate(event.end_at)}` : ""}
             </span>
             <span className="inline-flex items-center gap-2 text-muted-foreground">
               {event.is_virtual ? (
-                <Video className="h-4 w-4 text-primary" />
+                <Video className="h-4 w-4 text-primary-ink" />
               ) : (
-                <MapPin className="h-4 w-4 text-primary" />
+                <MapPin className="h-4 w-4 text-primary-ink" />
               )}
               {event.is_virtual ? "Virtual" : event.location ?? "Location TBA"}
             </span>
@@ -135,9 +135,9 @@ export default async function AdminEventDetailPage({ params }: PageProps) {
           {metrics.map(({ label, value }) => (
             <div
               key={label}
-              className="rounded-[1.5rem] border border-glass-border bg-glass-bg p-4 backdrop-blur-xl"
+              className="rounded-xl border border-border bg-card p-4"
             >
-              <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
+              <p className="text-xs text-muted-foreground">{label}</p>
               <p className="mt-2 font-display text-xl font-semibold text-foreground">{value}</p>
             </div>
           ))}

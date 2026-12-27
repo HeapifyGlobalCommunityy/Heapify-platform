@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import { useTransition } from "react";
 import { Check, X } from "lucide-react";
 import { reviewChapterMembership, type ChapterMembershipRequest } from "@/lib/actions/chapter-membership";
@@ -25,25 +26,25 @@ export function ChapterMembershipRequests({
   }
 
   return (
-    <div className="rounded-[2rem] border border-glass-border bg-glass-bg p-6 backdrop-blur-xl">
+    <div className="rounded-xl border border-border bg-card p-6">
       <div className="mb-6 flex items-center justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Membership</p>
+          <p className="text-xs text-muted-foreground">Membership</p>
           <h3 className="mt-1 font-display text-xl font-semibold tracking-tight">Join Requests</h3>
         </div>
-        <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs text-primary">
+        <span className="rounded-md border border-primary/30 bg-primary/10 px-3 py-1 text-xs text-primary-ink">
           {requests.length} pending
         </span>
       </div>
 
       {requests.length === 0 ? (
-        <p className="rounded-xl border border-glass-border bg-glass-bg/40 p-5 text-sm text-muted-foreground">
+        <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">
           No pending membership requests.
         </p>
       ) : (
         <div className="space-y-4">
           {requests.map((request) => (
-            <div key={request.id} className="rounded-xl border border-glass-border bg-glass-bg/40 p-4">
+            <div key={request.id} className="rounded-xl border border-border bg-card p-4">
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                 <div>
                   <h4 className="font-semibold text-sm text-foreground">
@@ -55,8 +56,8 @@ export function ChapterMembershipRequests({
                   <p className="mt-3 whitespace-pre-wrap text-sm text-foreground">
                     {displayValue(request.payload.why_join)}
                   </p>
-                  <p className="mt-3 text-[10px] text-muted-foreground">
-                    Submitted {new Date(request.created_at).toLocaleDateString()}
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    Submitted {new Date(request.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: SITE_TIME_ZONE })}
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-2">

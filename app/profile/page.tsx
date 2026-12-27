@@ -15,6 +15,7 @@
 
 export const dynamic = "force-dynamic"; // ← prevents shared/static caching
 
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { SafeImage } from "@/components/ui/safe-image";
@@ -38,17 +39,18 @@ import { LeaderboardBreakdown } from "@/components/profile/LeaderboardBreakdown"
 
 function rolePillClass(role: string): string {
   const map: Record<string, string> = {
-    super_admin: "border-amber-500/40 bg-amber-500/10 text-amber-400",
-    core_team: "border-primary/40 bg-primary/10 text-primary",
+    super_admin: "border-amber-500/40 bg-amber-500/10 text-amber-700",
+    core_team: "border-primary/40 bg-primary/10 text-primary-ink",
     chapter_admin: "border-blue-500/30 bg-blue-500/10 text-blue-400",
     mentor: "border-purple-500/30 bg-purple-500/10 text-purple-400",
-    member: "border-zinc-700 bg-zinc-800/60 text-zinc-400",
+    member: "border-border bg-muted text-muted-foreground",
   };
   return map[role] ?? map.member;
 }
 
 function formatMemberSince(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString("en-US", {
+    timeZone: SITE_TIME_ZONE,
     month: "long", year: "numeric",
   });
 }
@@ -62,8 +64,8 @@ function InitialsAvatar({ name }: { name: string }) {
     .join("")
     .toUpperCase();
   return (
-    <div className="h-20 w-20 rounded-2xl border border-primary/20 bg-primary/10 flex items-center justify-center shrink-0">
-      <span className="font-display text-2xl font-semibold text-primary">{initials}</span>
+    <div className="h-20 w-20 rounded-xl border border-primary/20 bg-primary/10 flex items-center justify-center shrink-0">
+      <span className="font-display text-2xl font-semibold text-primary-ink">{initials}</span>
     </div>
   );
 }
@@ -77,11 +79,11 @@ export default async function ProfilePage() {
   if (!supabase) {
     // Supabase not configured - show a clear dev-mode message
     return (
-      <SectionWrapper eyebrow="Profile" title="Supabase not configured" className="pt-36">
+      <SectionWrapper page title="Supabase not configured">
         <p className="text-sm text-muted-foreground">
-          Set <code className="text-primary">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-          <code className="text-primary">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in{" "}
-          <code className="text-primary">.env</code> to enable the profile page.
+          Set <code className="text-primary-ink">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
+          <code className="text-primary-ink">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in{" "}
+          <code className="text-primary-ink">.env</code> to enable the profile page.
         </p>
       </SectionWrapper>
     );
@@ -111,7 +113,7 @@ export default async function ProfilePage() {
   // or a setup form if the row simply doesn't exist yet.
   if (profileError) {
     return (
-      <SectionWrapper eyebrow="Profile" title="Couldn&apos;t load your profile" className="pt-36">
+      <SectionWrapper page title="Couldn&apos;t load your profile">
         <p className="text-sm text-muted-foreground">
           {profileError?.message ?? "Something went wrong fetching your profile. Please try again."}
         </p>
@@ -123,7 +125,7 @@ export default async function ProfilePage() {
   // With the Supabase trigger this shouldn't happen, but handle it gracefully.
   if (!profile) {
     return (
-      <SectionWrapper eyebrow="Profile" title="Profile not found" className="pt-36">
+      <SectionWrapper page title="Profile not found">
         <p className="text-sm text-muted-foreground">
           Your profile row doesn&apos;t exist yet. If you just signed up, try refreshing in a moment.
         </p>
@@ -183,8 +185,8 @@ export default async function ProfilePage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* ── Hero ── */}
-      <SectionWrapper eyebrow="Profile" title="" className="pt-36 pb-0">
-        <div className="mt-2 rounded-[2rem] border border-glass-border bg-glass-bg/80 p-8 shadow-[0_30px_100px_-40px_rgba(255,122,0,0.35)] backdrop-blur-xl">
+      <SectionWrapper page title="" className="pb-0">
+        <div className="mt-2 rounded-xl border border-border bg-card p-8">
           <div className="flex flex-col sm:flex-row items-start gap-6">
             {/* Avatar */}
             {typedProfile.avatar_url ? (
@@ -193,7 +195,7 @@ export default async function ProfilePage() {
                 alt={typedProfile.full_name ?? typedProfile.username}
                 width={80}
                 height={80}
-                className="h-20 w-20 rounded-2xl object-cover border border-primary/20"
+                className="h-20 w-20 rounded-xl object-cover border border-primary/20"
                 fallback={<InitialsAvatar name={typedProfile.full_name ?? typedProfile.username} />}
               />
             ) : (
@@ -206,24 +208,24 @@ export default async function ProfilePage() {
                 <h1 className="font-display text-3xl font-semibold tracking-tight">
                   {typedProfile.full_name ?? typedProfile.username}
                 </h1>
-                <span className={`rounded-full border px-3 py-0.5 text-xs font-medium capitalize ${rolePillClass(typedProfile.role)}`}>
+                <span className={`rounded-md border px-3 py-0.5 text-xs font-medium capitalize ${rolePillClass(typedProfile.role)}`}>
                   {typedProfile.role.replace("_", " ")}
                 </span>
                 {/* Team member title */}
                 {typedProfile.team_members && typedProfile.team_members.length > 0 && (
-                  <span className="rounded-full border border-purple-500/30 bg-purple-500/10 text-purple-400 px-3 py-0.5 text-xs font-medium capitalize">
+                  <span className="rounded-md border border-purple-500/30 bg-purple-500/10 text-purple-400 px-3 py-0.5 text-xs font-medium capitalize">
                     {typedProfile.team_members[0].title.replace("_", " ")}
                   </span>
                 )}
                 <Link
                   href="/profile/edit"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-glass-border bg-glass-bg px-3 py-1 text-xs text-muted-foreground hover:text-foreground transition-colors hover:bg-glass-border"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1 text-xs text-muted-foreground hover:text-foreground transition-colors hover:bg-muted"
                 >
-                  <Pencil className="h-3 w-3 text-primary" />
+                  <Pencil className="h-3 w-3 text-primary-ink" />
                   <span>Edit Profile</span>
                 </Link>
               </div>
-              <p className="mt-1 text-sm text-muted-foreground font-mono">@{typedProfile.username}</p>
+              <p className="mt-1 text-sm text-muted-foreground">@{typedProfile.username}</p>
               {typedProfile.bio && (
                 <p className="mt-3 text-sm leading-7 text-muted-foreground max-w-2xl">
                   {typedProfile.bio}
@@ -233,7 +235,7 @@ export default async function ProfilePage() {
               {/* Meta row */}
               <div className="mt-4 flex flex-wrap gap-3 text-xs text-muted-foreground">
                 {chapter && (
-                  <span className="flex items-center gap-1.5 rounded-full border border-glass-border bg-glass-bg px-3 py-1.5">
+                  <span className="flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5">
                     🌍 {chapter.name}
                     {chapter.city ? `, ${chapter.city}` : ""}
                     {chapter.country ? `, ${chapter.country}` : ""}
@@ -241,11 +243,11 @@ export default async function ProfilePage() {
                 )}
                 {/* Chapter Lead badge */}
                 {typedProfile.led_chapters && typedProfile.led_chapters.length > 0 && (
-                  <span className="flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-amber-400">
+                  <span className="flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-amber-700">
                     👑 Lead, {typedProfile.led_chapters[0].name}
                   </span>
                 )}
-                <span className="flex items-center gap-1.5 rounded-full border border-glass-border bg-glass-bg px-3 py-1.5">
+                <span className="flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5">
                   <CalendarDays className="h-3 w-3" />
                   Member since {formatMemberSince(typedProfile.created_at)}
                 </span>
@@ -255,25 +257,25 @@ export default async function ProfilePage() {
               <div className="mt-4 flex flex-wrap gap-3">
                 {typedProfile.github_url && (
                   <a href={typedProfile.github_url} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 rounded-full border border-glass-border bg-glass-bg px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
+                    className="flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
                     <Github className="h-3.5 w-3.5" /> GitHub
                   </a>
                 )}
                 {typedProfile.linkedin_url && (
                   <a href={typedProfile.linkedin_url} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 rounded-full border border-glass-border bg-glass-bg px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
+                    className="flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
                     <Linkedin className="h-3.5 w-3.5" /> LinkedIn
                   </a>
                 )}
                 {typedProfile.twitter_url && (
                   <a href={typedProfile.twitter_url} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 rounded-full border border-glass-border bg-glass-bg px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
+                    className="flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
                     <Twitter className="h-3.5 w-3.5" /> Twitter
                   </a>
                 )}
                 {typedProfile.website_url && (
                   <a href={typedProfile.website_url} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 rounded-full border border-glass-border bg-glass-bg px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
+                    className="flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
                     <Globe className="h-3.5 w-3.5" /> Website
                   </a>
                 )}
@@ -282,14 +284,14 @@ export default async function ProfilePage() {
 
             {/* Contribution score & breakdown */}
             <div className="w-full sm:w-[280px] shrink-0 text-center">
-              <div className="rounded-2xl border border-primary/20 bg-primary/8 px-6 py-5 shadow-[0_0_40px_rgba(255,122,0,0.12)]">
+              <div className="rounded-xl border border-primary/20 bg-primary/8 px-6 py-5">
                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground justify-center">
-                  <Zap className="h-3.5 w-3.5 text-primary" /> Contribution
+                  <Zap className="h-3.5 w-3.5 text-primary-ink" /> Contribution
                 </div>
-                <div className="mt-2 font-display text-4xl font-semibold tracking-tight text-primary">
+                <div className="mt-2 font-display text-4xl font-semibold tracking-tight text-primary-ink">
                   {typedProfile.contribution_score}
                 </div>
-                <div className="text-[11px] text-muted-foreground font-mono">points</div>
+                <div className="text-xs text-muted-foreground">points</div>
               </div>
               
               {/* Leaderboard breakdown */}
@@ -302,11 +304,13 @@ export default async function ProfilePage() {
       </SectionWrapper>
 
       {/* ── Badges & Achievements ── */}
-      <SectionWrapper eyebrow="Badges & Achievements" title="Achievements" className="pt-12 pb-0">
+      <SectionWrapper title="Achievements" className="pt-12 pb-0">
         {typedBadges.length === 0 && (!typedProfile.won_challenges || typedProfile.won_challenges.length === 0) ? (
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/30 p-8 flex items-center gap-4 text-muted-foreground">
-            <Award className="h-5 w-5 text-zinc-600 shrink-0" />
-            <span className="text-sm">No badges or awards yet - earn them by attending events, winning challenges, and contributing.</span>
+          <div className="flex items-center gap-4 rounded-xl border border-border bg-card p-5 text-muted-foreground sm:p-6">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-primary-ink">
+              <Award className="h-4 w-4 shrink-0" />
+            </div>
+            <span className="text-sm leading-6">No badges or awards yet - earn them by attending events, winning challenges, and contributing.</span>
           </div>
         ) : (
           <div className="flex flex-wrap gap-3">
@@ -315,19 +319,19 @@ export default async function ProfilePage() {
               <div
                 key={challenge.id}
                 title={`Won Monthly Challenge: ${challenge.title}`}
-                className="flex items-center gap-2.5 rounded-2xl border border-amber-500/20 bg-amber-500/8 px-4 py-2.5"
+                className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3"
               >
-                <Trophy className="h-4 w-4 text-amber-400 shrink-0" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
+                  <Trophy className="h-4 w-4 shrink-0" />
+                </div>
                 <div>
-                  <div className="text-sm font-medium text-amber-400 flex items-center gap-1">
-                    Challenge Winner
-                  </div>
+                  <div className="text-sm font-semibold text-amber-700">Challenge Winner</div>
                   {challenge.end_at && (
-                    <div className="text-[9px] text-muted-foreground font-mono">
-                      {new Date(challenge.end_at).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
+                    <div className="text-xs text-muted-foreground">
+                      {new Date(challenge.end_at).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: SITE_TIME_ZONE })}
                     </div>
                   )}
-                  <div className="text-[10px] text-muted-foreground truncate max-w-[150px] mt-0.5">
+                  <div className="mt-0.5 max-w-[150px] truncate text-xs text-muted-foreground">
                     {challenge.title}
                   </div>
                 </div>
@@ -340,29 +344,31 @@ export default async function ProfilePage() {
               return (
                 <div
                   key={badge.id}
-                  className="flex items-center gap-2.5 rounded-2xl border border-primary/20 bg-primary/8 px-4 py-2.5"
+                  className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3"
                 >
-                  {badge.icon_url ? (
-                    <SafeImage 
-                      src={badge.icon_url} 
-                      alt={badge.name} 
-                      width={20}
-                      height={20}
-                      className="h-5 w-5 object-cover" 
-                      fallback={<Star className="h-4 w-4 text-primary" />}
-                    />
-                  ) : (
-                    <Star className="h-4 w-4 text-primary" />
-                  )}
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-100 text-primary-ink">
+                    {badge.icon_url ? (
+                      <SafeImage 
+                        src={badge.icon_url} 
+                        alt={badge.name} 
+                        width={20}
+                        height={20}
+                        className="h-5 w-5 object-cover" 
+                        fallback={<Star className="h-4 w-4 text-primary-ink" />}
+                      />
+                    ) : (
+                      <Star className="h-4 w-4 text-primary-ink" />
+                    )}
+                  </div>
                   <div>
-                    <div className="text-sm font-medium text-white">{badge.name}</div>
+                    <div className="text-sm font-semibold text-foreground">{badge.name}</div>
                     {badge.description && (
-                      <div className="text-[9px] text-zinc-400 max-w-[200px] leading-tight">
+                      <div className="max-w-[200px] text-xs leading-tight text-muted-foreground">
                         {badge.description}
                       </div>
                     )}
-                    <div className="text-[9px] text-muted-foreground mt-0.5 font-mono">
-                      {new Date(awarded_at).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
+                    <div className="mt-0.5 text-xs text-muted-foreground">
+                      {new Date(awarded_at).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: SITE_TIME_ZONE })}
                     </div>
                   </div>
                 </div>
@@ -373,19 +379,21 @@ export default async function ProfilePage() {
       </SectionWrapper>
 
       {/* ── Open Source Projects ── */}
-      <SectionWrapper eyebrow="Open Source" title="Projects &amp; Contributions" className="pt-12 pb-0">
+      <SectionWrapper title="Projects &amp; Contributions" className="pt-12 pb-0">
         {(!typedProfile.project_maintainers || typedProfile.project_maintainers.length === 0) &&
         (filteredContributors.length === 0) ? (
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/30 p-8 flex items-center gap-4 text-muted-foreground">
-            <Award className="h-5 w-5 text-zinc-600 shrink-0" />
-            <span className="text-sm">No open-source project affiliations yet. Join or maintain projects on the platform!</span>
+          <div className="flex items-center gap-4 rounded-xl border border-border bg-card p-5 text-muted-foreground sm:p-6">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-background text-muted-foreground">
+              <Award className="h-4 w-4 shrink-0" />
+            </div>
+            <span className="text-sm leading-6">No open-source project affiliations yet. Join or maintain projects on the platform!</span>
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {/* Maintaining */}
             {typedProfile.project_maintainers && typedProfile.project_maintainers.length > 0 && (
-              <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 space-y-3">
-                <h4 className="text-xs font-mono uppercase tracking-wider text-primary flex items-center gap-1.5">
+              <div className="space-y-3 rounded-xl border border-border bg-card p-5">
+                <h4 className="flex items-center gap-1.5 text-xs text-primary-ink">
                   <Award className="h-4 w-4" /> Maintains
                 </h4>
                 <div className="flex flex-wrap gap-2">
@@ -393,7 +401,7 @@ export default async function ProfilePage() {
                     <Link
                       key={project.id}
                       href={`/projects/${project.slug}`}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary/20 bg-primary/10 hover:bg-primary/20 text-xs text-white transition-colors"
+                      className="inline-flex items-center gap-1 rounded-md border border-border bg-orange-100/80 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-foreground/40 hover:bg-primary/10 hover:text-foreground"
                     >
                       {project.name}
                     </Link>
@@ -404,8 +412,8 @@ export default async function ProfilePage() {
 
             {/* Contributing */}
             {filteredContributors.length > 0 && (
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/10 p-5 space-y-3">
-                <h4 className="text-xs font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+              <div className="space-y-3 rounded-xl border border-border bg-card p-5">
+                <h4 className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Globe className="h-4 w-4" /> Contributes to
                 </h4>
                 <div className="flex flex-wrap gap-2">
@@ -413,7 +421,7 @@ export default async function ProfilePage() {
                     <Link
                       key={project.id}
                       href={`/projects/${project.slug}`}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-zinc-800 bg-zinc-900/40 hover:border-zinc-700 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                      className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border hover:bg-card hover:text-foreground"
                     >
                       {project.name}
                     </Link>
@@ -426,10 +434,10 @@ export default async function ProfilePage() {
       </SectionWrapper>
 
       {/* ── My Challenges ── */}
-      <SectionWrapper eyebrow="Challenges" title="My submissions" className="pt-12 pb-0">
+      <SectionWrapper title="My submissions" className="pt-12 pb-0">
         {typedSubmissions.length === 0 ? (
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/30 p-10 text-center space-y-3">
-            <p className="font-display text-lg font-semibold text-white">
+          <div className="rounded-xl border border-border bg-card p-10 text-center space-y-3">
+            <p className="font-display text-lg font-semibold text-foreground">
               You haven&apos;t submitted to any challenges yet.
             </p>
             <p className="text-sm text-muted-foreground">
@@ -437,7 +445,7 @@ export default async function ProfilePage() {
             </p>
             <Link
               href="/challenges"
-              className="inline-flex items-center gap-2 text-sm text-primary hover:underline mt-2"
+              className="inline-flex items-center gap-2 text-sm text-primary-ink hover:underline mt-2"
             >
               Browse Challenges <ExternalLink className="h-3.5 w-3.5" />
             </Link>
@@ -447,17 +455,18 @@ export default async function ProfilePage() {
             {typedSubmissions.map((sub) => (
               <div
                 key={sub.id}
-                className="flex items-center justify-between gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/30 px-5 py-4"
+                className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card px-5 py-4"
               >
                 <div className="flex-1 min-w-0">
-                  <div className="text-[11px] font-mono uppercase tracking-[0.24em] text-muted-foreground">
+                  <div className="text-xs text-muted-foreground">
                     {sub.challenge?.status === "active" ? "Active" : "Past"} challenge
                   </div>
-                  <div className="mt-1 font-semibold text-sm text-white truncate">
+                  <div className="mt-1 font-semibold text-sm text-foreground truncate">
                     {sub.challenge?.title ?? "Unknown challenge"}
                   </div>
-                  <div className="mt-1 text-xs text-zinc-500">
+                  <div className="mt-1 text-xs text-muted-foreground">
                     Submitted {new Date(sub.submitted_at).toLocaleDateString("en-US", {
+                      timeZone: SITE_TIME_ZONE,
                       month: "short", day: "numeric", year: "numeric",
                     })}
                   </div>
@@ -467,7 +476,7 @@ export default async function ProfilePage() {
                     href={sub.submission_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="shrink-0 flex items-center gap-1.5 text-xs text-primary hover:underline"
+                    className="shrink-0 flex items-center gap-1.5 text-xs text-primary-ink hover:underline"
                   >
                     View <ExternalLink className="h-3 w-3" />
                   </a>
@@ -479,7 +488,7 @@ export default async function ProfilePage() {
       </SectionWrapper>
 
       {/* ── Event History (paginated) ── */}
-      <SectionWrapper eyebrow="Event History" title="Events attended &amp; registered" className="pt-12 pb-20">
+      <SectionWrapper title="Events attended &amp; registered" className="pt-12 pb-20">
         <EventHistoryClient
           initialRows={typedHistory}
           hasMoreInitially={hasMoreHistory}

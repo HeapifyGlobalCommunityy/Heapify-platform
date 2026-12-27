@@ -25,39 +25,25 @@ export async function POST(request: Request) {
         { status: 500 }
       );
     }
-const {
-  data: { user },
-} = await supabase.auth.getUser();
 
-console.log("User:", user);
-
-const payload = {
-  form_type: "contact",
-  submitted_by: null,
-  payload: {
-    name: parsed.name,
-    email: parsed.email,
-    subject: parsed.subject,
-    message: parsed.message,
-  },
-  status: "pending",
-};
-
-console.log("Payload:", payload);
-
-const { data, error } = await supabase
-  .from("form_submissions")
-  .insert(payload)
-  .select("id, form_type, submitted_by, submitted_at");
-
-console.log("Data:", data);
-console.log("Error:", error);
+    const { error } = await supabase.from("form_submissions").insert({
+      form_type: "contact",
+      submitted_by: null,
+      payload: {
+        name: parsed.name,
+        email: parsed.email,
+        subject: parsed.subject,
+        message: parsed.message,
+      },
+      status: "pending",
+    });
 
     if (error) {
+      console.error("[contact] insert error:", error.message);
       return NextResponse.json(
         {
           success: false,
-          error: error.message,
+          error: "Your message could not be sent. Please try again.",
         },
         { status: 500 }
       );

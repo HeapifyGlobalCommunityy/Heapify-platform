@@ -79,13 +79,11 @@ export default function Page() {
 
   return (
     <>
-      <SectionWrapper
-        eyebrow="Contact"
-        title="Get in Touch"
-        description="Have a question, suggestion, partnership inquiry, or need assistance? Send us a message and our team will get back to you as soon as possible."
-        className="pt-36"
+      <SectionWrapper page
+        title="Get in touch"
+        description="Questions, ideas, or a partnership in mind? Send a message and we will get back to you."
       >
-        <div className="rounded-[1.75rem] border border-glass-border bg-glass-bg p-6 backdrop-blur-xl">
+        <div className="rounded-xl border border-border bg-card p-6 sm:p-8">
           <form onSubmit={handleSubmit} className="grid gap-6">
             {status && (
               <div
@@ -152,7 +150,7 @@ export default function Page() {
                 onChange={handleChange}
                 placeholder="Write your message..."
                 required
-                className="flex min-h-[120px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                className="flex min-h-[120px] w-full rounded-lg border border-foreground/25 bg-card px-3.5 py-2.5 text-base transition-colors placeholder:text-muted-foreground focus-visible:border-primary-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary-ink"
               />
             </div>
 
@@ -174,16 +172,16 @@ export default function Page() {
       </SectionWrapper>
 
       <CTAComponent
-        title="Want to Get More Involved?"
+        title="Want to get more involved?"
         description="Explore sponsorship opportunities or become part of the Heapify community."
         actions={[
           {
-            label: "Become a Sponsor",
+            label: "Become a sponsor",
             href: "/sponsor",
           },
           {
-            label: "Join the Community",
-            href: "/forms/join",
+            label: "Join the community",
+            href: "/forms",
             variant: "ghost",
           },
         ]}

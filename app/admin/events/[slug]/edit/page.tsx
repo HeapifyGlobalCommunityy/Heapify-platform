@@ -24,11 +24,10 @@ export default async function AdminEditEventPage({ params }: PageProps) {
 
   return (
     <div className="min-h-screen bg-background">
-      <SectionWrapper
-        eyebrow="Admin / Events"
+      <SectionWrapper page
         title="Edit Event"
         description={`Update details for ${event.title}. Admins can edit any event regardless of chapter ownership.`}
-        className="pt-36 pb-20"
+        className="pb-20"
       >
         <Link
           href={`/admin/events/${event.slug}`}

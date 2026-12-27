@@ -236,10 +236,10 @@ export default function RegistrationForm({ event }: { event: EventProps }) {
           })}
         </div>
         <div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight text-white">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
             Register for {event.title}
           </h1>
-          <p className="mt-2 text-sm text-zinc-500">
+          <p className="mt-2 text-sm text-muted-foreground">
             You&apos;re almost in - this takes about a minute.
           </p>
         </div>
@@ -302,12 +302,12 @@ function FormSection({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-zinc-800/80 bg-zinc-900/30 p-5 lg:p-6">
+    <section className="rounded-xl border border-border bg-card p-5 lg:p-6">
       <div className="flex items-center gap-3 mb-5">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary text-xs font-mono font-semibold">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary-ink text-xs font-semibold">
           {index}
         </span>
-        <h2 className="text-sm font-semibold text-white tracking-wide uppercase">
+        <h2 className="text-sm font-semibold text-foreground">
           {title}
         </h2>
       </div>

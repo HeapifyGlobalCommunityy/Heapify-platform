@@ -227,7 +227,7 @@ export function EditEventForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8 rounded-[2rem] border border-glass-border bg-glass-bg p-8 backdrop-blur-xl">
+    <form onSubmit={handleSubmit} className="space-y-8 rounded-xl border border-border bg-card p-8">
       {error && (
         <div className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
           <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
@@ -236,7 +236,7 @@ export function EditEventForm({
       )}
 
       {success && (
-        <div className="flex items-start gap-3 rounded-xl border border-green-500/30 bg-green-500/10 p-4 text-sm text-green-500">
+        <div className="flex items-start gap-3 rounded-xl border border-green-500/30 bg-green-500/10 p-4 text-sm text-green-700">
           <Info className="h-5 w-5 shrink-0 mt-0.5" />
           <p>{success}</p>
         </div>
@@ -244,13 +244,13 @@ export function EditEventForm({
 
       {/* Basic Details Section */}
       <div className="space-y-4">
-        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-glass-border pb-2">
+        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-border pb-2">
           Basic Details
         </h3>
         
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="title">Event Title <span className="text-primary">*</span></Label>
+            <Label htmlFor="title">Event Title <span className="text-primary-ink">*</span></Label>
             <Input 
               id="title"
               placeholder="e.g. AI Hackathon 2026"
@@ -272,7 +272,7 @@ export function EditEventForm({
               onChange={(e) => setCapacity(e.target.value)}
               disabled={isLoading}
             />
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Leave empty or set to 0 for unlimited.
             </p>
           </div>
@@ -293,7 +293,7 @@ export function EditEventForm({
                 <option key={chapter.id} value={chapter.id}>{chapter.name}</option>
               ))}
             </select>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Reassign this event to a chapter, or set it back to Global.
             </p>
           </div>
@@ -336,14 +336,14 @@ export function EditEventForm({
 
       {/* Date & Location Section */}
       <div className="space-y-4">
-        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-glass-border pb-2 flex items-center gap-2">
-          <Calendar className="h-5 w-5 text-primary" />
+        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-border pb-2 flex items-center gap-2">
+          <Calendar className="h-5 w-5 text-primary-ink" />
           Date & Location
         </h3>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="startAt">Start Date & Time <span className="text-primary">*</span></Label>
+            <Label htmlFor="startAt">Start Date & Time <span className="text-primary-ink">*</span></Label>
             <Input 
               id="startAt"
               type="datetime-local"
@@ -366,11 +366,11 @@ export function EditEventForm({
           </div>
         </div>
 
-        <div className="space-y-3 rounded-xl border border-glass-border bg-glass-bg/30 p-4">
+        <div className="space-y-3 rounded-xl border border-border bg-card p-4">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
               <Label className="text-sm font-semibold">Virtual Event?</Label>
-              <p className="text-[10px] text-muted-foreground">Is this event hosted online or in person?</p>
+              <p className="text-xs text-muted-foreground">Is this event hosted online or in person?</p>
             </div>
             <input 
               type="checkbox"
@@ -378,15 +378,15 @@ export function EditEventForm({
               checked={isVirtual}
               onChange={(e) => setIsVirtual(e.target.checked)}
               disabled={isLoading}
-              className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+              className="h-4 w-4 rounded border-gray-300 text-primary-ink focus:ring-primary"
             />
           </div>
 
           {isVirtual ? (
             <div className="space-y-1.5 pt-2">
               <Label htmlFor="meetingUrl" className="flex items-center gap-1">
-                <Video className="h-3.5 w-3.5 text-primary" />
-                Meeting URL <span className="text-primary">*</span>
+                <Video className="h-3.5 w-3.5 text-primary-ink" />
+                Meeting URL <span className="text-primary-ink">*</span>
               </Label>
               <Input 
                 id="meetingUrl"
@@ -400,8 +400,8 @@ export function EditEventForm({
           ) : (
             <div className="space-y-1.5 pt-2">
               <Label htmlFor="location" className="flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5 text-primary" />
-                Physical Location <span className="text-primary">*</span>
+                <MapPin className="h-3.5 w-3.5 text-primary-ink" />
+                Physical Location <span className="text-primary-ink">*</span>
               </Label>
               <Input 
                 id="location"
@@ -418,13 +418,13 @@ export function EditEventForm({
 
       {/* Agenda Section */}
       <div className="space-y-4">
-        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-glass-border pb-2">
+        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-border pb-2">
           Agenda (Optional)
         </h3>
         
         <div className="space-y-3">
           {agenda.map((item) => (
-            <div key={item.id} className="flex flex-col sm:flex-row gap-3 rounded-xl border border-glass-border bg-glass-bg/20 p-4">
+            <div key={item.id} className="flex flex-col sm:flex-row gap-3 rounded-xl border border-border bg-card p-4">
               <div className="w-full sm:w-[120px]">
                 <Input 
                   placeholder="e.g. 10:00 AM"
@@ -447,7 +447,7 @@ export function EditEventForm({
                 size="sm" 
                 onClick={() => removeAgendaItem(item.id)}
                 disabled={isLoading}
-                className="shrink-0 text-red-500 hover:text-red-400 hover:bg-red-500/10 h-9 w-9 p-0"
+                className="shrink-0 text-red-700 hover:text-red-400 hover:bg-red-500/10 h-9 w-9 p-0"
               >
                 <Trash className="h-4 w-4" />
               </Button>
@@ -469,13 +469,13 @@ export function EditEventForm({
 
       {/* Speakers Section */}
       <div className="space-y-4">
-        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-glass-border pb-2">
+        <h3 className="font-display text-lg font-semibold tracking-tight text-foreground border-b border-border pb-2">
           Speakers (Optional)
         </h3>
         
         <div className="space-y-3">
           {speakers.map((speaker) => (
-            <div key={speaker.id} className="flex flex-col gap-3 rounded-xl border border-glass-border bg-glass-bg/20 p-4">
+            <div key={speaker.id} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
               <div className="flex gap-3">
                 <div className="flex-1">
                   <Input 
@@ -491,7 +491,7 @@ export function EditEventForm({
                   size="sm" 
                   onClick={() => removeSpeaker(speaker.id)}
                   disabled={isLoading}
-                  className="shrink-0 text-red-500 hover:text-red-400 hover:bg-red-500/10 h-9 w-9 p-0"
+                  className="shrink-0 text-red-700 hover:text-red-400 hover:bg-red-500/10 h-9 w-9 p-0"
                 >
                   <Trash className="h-4 w-4" />
                 </Button>
@@ -526,7 +526,7 @@ export function EditEventForm({
         </div>
       </div>
 
-      <div className="flex justify-end gap-3 border-t border-glass-border pt-6">
+      <div className="flex justify-end gap-3 border-t border-border pt-6">
         <Button 
           type="button" 
           variant="ghost" 

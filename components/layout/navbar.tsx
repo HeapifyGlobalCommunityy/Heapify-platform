@@ -8,6 +8,7 @@ import { HeapifyLogo } from "@/components/layout/logo";
 import { navigationLinks } from "@/lib/site-content";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { motion, AnimatePresence } from "framer-motion";
+import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export function Navbar({ isChapterLead = false }: { isChapterLead?: boolean }) {
@@ -18,9 +19,7 @@ export function Navbar({ isChapterLead = false }: { isChapterLead?: boolean }) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const isHome = pathname === "/";
-  const [visible, setVisible] = useState(!isHome);
-  const [heroResizeComplete, setHeroResizeComplete] = useState(false);
+  const [visible, setVisible] = useState(true);
   const lastScrollY = useRef(0);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -50,7 +49,8 @@ export function Navbar({ isChapterLead = false }: { isChapterLead?: boolean }) {
     setMounted(true);
     if (
       profile &&
-      (["admin", "community_admin", "chapter_lead"].includes(profile.role) ||
+      (["core_team", "super_admin"].includes(profile.role) ||
+        (profile.role === "chapter_admin" && profile.chapter_id) ||
         isChapterLead)
     ) {
       setCanCreateEvents(true);
@@ -59,81 +59,23 @@ export function Navbar({ isChapterLead = false }: { isChapterLead?: boolean }) {
     }
   }, [profile, isChapterLead]);
 
+  // Close the menu and bring the bar back whenever the route changes
   useEffect(() => {
-    setVisible(pathname !== "/");
-    if (pathname !== "/") {
-      setHeroResizeComplete(true);
-    } else {
-      setHeroResizeComplete(false);
-    }
+    setVisible(true);
+    setOpen(false);
   }, [pathname]);
 
-  // Listen for the hero image to finish resizing and docking at the right
-  useEffect(() => {
-    if (!isHome) {
-      setHeroResizeComplete(true);
-      return;
-    }
-
-    const handleHeroResize = (e: Event) => {
-      const customEvent = e as CustomEvent<{ isComplete: boolean }>;
-      const isDone = !!customEvent.detail?.isComplete;
-      setHeroResizeComplete(isDone);
-    };
-
-    window.addEventListener("hero-image-resize", handleHeroResize);
-    return () => {
-      window.removeEventListener("hero-image-resize", handleHeroResize);
-    };
-  }, [isHome]);
-
-  // Synchronize visibility when hero resize completes or reverses
-  useEffect(() => {
-    if (isHome) {
-      const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-      const threshold = isMobile ? 420 : 1050;
-      if (heroResizeComplete) {
-        setVisible(true);
-      } else if (typeof window !== "undefined" && window.scrollY < threshold) {
-        setVisible(false);
-        setOpen(false);
-      }
-    }
-  }, [heroResizeComplete, isHome]);
-
+  // Hide while scrolling down, return as soon as the visitor scrolls up
   useEffect(() => {
     const onScroll = () => {
       const currentY = window.scrollY;
       setScrolled(currentY > 24);
 
-      if (isHome) {
-        const isMobile = window.innerWidth < 768;
-        const threshold = isMobile ? 420 : 1050;
-        const isPastHero = currentY > threshold;
-        const isReady = heroResizeComplete || isPastHero;
-
-        if (!isReady) {
-          // Hero image is still resizing or at full screen: hide navbar completely
-          setVisible(false);
-          setOpen(false);
-        } else {
-          // Hero image has finished resizing completely: show navbar, hide only when scrolling down fast past hero
-          if (currentY > lastScrollY.current + 6 && currentY > threshold + 100) {
-            setVisible(false);
-            setOpen(false);
-          } else if (currentY < lastScrollY.current - 4 || currentY <= threshold + 100) {
-            setVisible(true);
-          }
-        }
-      } else {
-        if (currentY < 80) {
-          setVisible(true);
-        } else if (currentY > lastScrollY.current + 4) {
-          setVisible(false);
-          setOpen(false);
-        } else if (currentY < lastScrollY.current - 4) {
-          setVisible(true);
-        }
+      if (currentY < 80 || currentY < lastScrollY.current - 4) {
+        setVisible(true);
+      } else if (currentY > lastScrollY.current + 4) {
+        setVisible(false);
+        setOpen(false);
       }
       lastScrollY.current = currentY;
     };
@@ -141,7 +83,7 @@ export function Navbar({ isChapterLead = false }: { isChapterLead?: boolean }) {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [isHome, heroResizeComplete]);
+  }, []);
 
   const handleSignOut = async () => {
     if (isSigningOut) return;
@@ -165,22 +107,20 @@ export function Navbar({ isChapterLead = false }: { isChapterLead?: boolean }) {
     >
       {/* Main bar */}
       <div
-        className={[
-          "transition-all duration-500",
-          scrolled
-            ? "border-b border-border/80 bg-background/90 backdrop-blur-xl shadow-[0_4px_20px_-6px_rgba(15,23,42,0.08)]"
-            : "bg-transparent border-b border-transparent",
-        ].join(" ")}
+        className={cn(
+          "border-b transition-colors duration-300",
+          scrolled || open ? "border-border bg-background" : "border-transparent bg-transparent"
+        )}
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex h-16 items-center justify-between gap-6">
 
             {/* Brand */}
             <Link href="/" className="group flex items-center gap-2.5 shrink-0">
-              <HeapifyLogo className="h-6 w-6 rounded-md transition-transform duration-300 group-hover:scale-110" />
-              <span className="font-display text-base font-600 tracking-tight text-foreground whitespace-nowrap">
+              <HeapifyLogo className="h-6 w-6 rounded-md" />
+              <span className="font-display text-lg font-semibold tracking-tight text-foreground whitespace-nowrap">
                 Heapify
-                <span className="hidden sm:inline text-muted-foreground font-400 ml-1">
+                <span className="hidden sm:inline ml-1 font-normal text-muted-foreground">
                   Global
                 </span>
               </span>
@@ -197,15 +137,15 @@ export function Navbar({ isChapterLead = false }: { isChapterLead?: boolean }) {
                     className={cn(
                       "relative px-2.5 xl:px-3 py-1.5 font-medium transition-colors duration-200 select-none whitespace-nowrap",
                       active
-                        ? "text-primary font-semibold"
-                        : "text-foreground/75 hover:text-primary"
+                        ? "text-foreground"
+                        : "text-muted-foreground hover:text-foreground"
                     )}
                   >
                     {link.label}
                     {active && (
                       <motion.span
                         layoutId="navbar-active-underline"
-                        className="absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-primary shadow-[0_1px_6px_rgba(255,122,0,0.5)]"
+                        className="absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-primary "
                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
                       />
                     )}
@@ -221,7 +161,7 @@ export function Navbar({ isChapterLead = false }: { isChapterLead?: boolean }) {
                   {canCreateEvents && (
                     <Link
                       href="/chapter/events/new"
-                      className="hidden sm:inline-flex items-center justify-center h-9 px-3.5 text-xs sm:text-sm font-medium rounded-full border border-border/80 bg-card/80 text-foreground/80 hover:text-foreground hover:border-primary/50 shadow-xs transition-all duration-200 whitespace-nowrap"
+                      className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex")}
                     >
                       + Event
                     </Link>
@@ -229,50 +169,50 @@ export function Navbar({ isChapterLead = false }: { isChapterLead?: boolean }) {
                   {!isProd && (
                     <Link
                       href="/dashboard"
-                      className="hidden sm:inline-flex items-center justify-center h-9 px-3.5 text-xs sm:text-sm font-medium rounded-full border border-border/80 bg-card/80 text-foreground/80 hover:text-foreground hover:border-primary/50 shadow-xs transition-all duration-200 whitespace-nowrap"
+                      className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex")}
                     >
                       Dashboard
                     </Link>
                   )}
                   <Link
                     href="/profile"
-                    className="hidden sm:inline-flex items-center justify-center h-9 px-3.5 text-xs sm:text-sm font-medium rounded-full border border-border/80 bg-card/80 text-foreground/80 hover:text-foreground hover:border-primary/50 shadow-xs transition-all duration-200 whitespace-nowrap"
+                    className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex")}
                   >
                     Profile
                   </Link>
                   <button
                     onClick={handleSignOut}
                     disabled={isSigningOut}
-                    className="hidden sm:inline-flex items-center justify-center h-9 px-4 text-xs sm:text-sm font-semibold rounded-full bg-gradient-to-r from-[#FF7A00] to-[#FF5722] text-white shadow-[0_2px_10px_-2px_rgba(255,122,0,0.4)] hover:shadow-[0_4px_16px_-2px_rgba(255,122,0,0.55)] active:scale-95 transition-all duration-200 whitespace-nowrap"
+                    className={cn(buttonVariants({ variant: "primary", size: "sm" }), "hidden sm:inline-flex")}
                   >
-                    {isSigningOut ? "…" : "Sign Out"}
+                    {isSigningOut ? "…" : "Sign out"}
                   </button>
                 </>
               ) : (
                 <>
                   <Link
                     href="/login"
-                    className="hidden sm:inline-flex items-center justify-center h-9 px-3.5 sm:px-4 text-xs sm:text-sm font-medium rounded-full border border-border/80 bg-card/75 backdrop-blur-md text-foreground/80 hover:text-foreground hover:border-primary/50 hover:bg-card shadow-xs transition-all duration-200 whitespace-nowrap shrink-0"
+                    className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex")}
                   >
-                    Sign In
+                    Sign in
                   </Link>
                   <Link
                     href="/signup"
-                    className="hidden sm:inline-flex items-center justify-center h-9 px-4 sm:px-5 text-xs sm:text-sm font-semibold rounded-full bg-gradient-to-r from-[#FF7A00] to-[#FF5722] text-white shadow-[0_2px_10px_-2px_rgba(255,122,0,0.4)] hover:shadow-[0_4px_16px_-2px_rgba(255,122,0,0.55)] hover:brightness-105 active:scale-95 transition-all duration-200 whitespace-nowrap shrink-0"
+                    className={cn(buttonVariants({ variant: "primary", size: "sm" }), "hidden sm:inline-flex")}
                   >
-                    Join Free
+                    Join free
                   </Link>
                 </>
               )}
 
               {/* Mobile hamburger */}
               <button
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-border/80 bg-card/80 text-foreground/70 hover:text-foreground lg:hidden transition-all duration-200 hover:bg-muted/50"
+                className="flex h-11 w-11 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-card lg:hidden"
                 onClick={() => setOpen(!open)}
                 aria-label="Toggle menu"
                 aria-expanded={open}
               >
-                {open ? <X size={16} /> : <Menu size={16} />}
+                {open ? <X size={20} /> : <Menu size={20} />}
               </button>
             </div>
           </div>
@@ -287,7 +227,7 @@ export function Navbar({ isChapterLead = false }: { isChapterLead?: boolean }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="border-b border-border/80 bg-card shadow-xl px-5 py-6 space-y-1.5 lg:hidden max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain"
+            className="border-b border-border/80 bg-background px-5 py-6 space-y-1 lg:hidden max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain"
           >
             {allNavLinks.map((link) => (
               <Link
@@ -295,9 +235,9 @@ export function Navbar({ isChapterLead = false }: { isChapterLead?: boolean }) {
                 href={link.href}
                 onClick={() => setOpen(false)}
                 className={cn(
-                  "flex py-2.5 px-3.5 text-sm font-medium transition-colors duration-200 rounded-xl",
+                  "flex rounded-lg px-3 py-2.5 font-display text-2xl font-medium tracking-tight transition-colors duration-200",
                   isActive(link.href)
-                    ? "bg-primary/10 text-primary font-semibold"
+                    ? "text-primary-ink"
                     : "text-foreground/80 hover:bg-muted/50 hover:text-foreground"
                 )}
               >
@@ -317,7 +257,7 @@ export function Navbar({ isChapterLead = false }: { isChapterLead?: boolean }) {
                     Profile
                   </Link>
                   <button onClick={handleSignOut} disabled={isSigningOut} className="text-left text-sm font-medium text-foreground/80 py-2.5 px-3.5 rounded-xl hover:bg-muted/50 hover:text-foreground transition-colors">
-                    {isSigningOut ? "Signing out…" : "Sign Out"}
+                    {isSigningOut ? "Signing out…" : "Sign out"}
                   </button>
                 </>
               ) : (
@@ -325,16 +265,16 @@ export function Navbar({ isChapterLead = false }: { isChapterLead?: boolean }) {
                   <Link
                     href="/login"
                     onClick={() => setOpen(false)}
-                    className="flex items-center justify-center h-10 px-4 text-sm font-medium rounded-xl border border-border/90 bg-muted/30 text-foreground hover:bg-muted/60 transition-colors whitespace-nowrap"
+                    className={buttonVariants({ variant: "ghost", size: "md" })}
                   >
-                    Sign In
+                    Sign in
                   </Link>
                   <Link
                     href="/signup"
                     onClick={() => setOpen(false)}
-                    className="flex items-center justify-center h-10 px-4 text-sm font-semibold rounded-xl bg-gradient-to-r from-[#FF7A00] to-[#FF5722] text-white shadow-[0_2px_10px_-2px_rgba(255,122,0,0.4)] hover:brightness-105 transition-colors whitespace-nowrap"
+                    className={buttonVariants({ variant: "primary", size: "md" })}
                   >
-                    Join Free
+                    Join free
                   </Link>
                 </>
               )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_TIME_ZONE } from "@/lib/dates";
 import { useMemo, useState } from "react";
 import type { ApplicationStatus } from "@/lib/types/database";
 import { SubmissionStatusControl } from "./SubmissionStatusControl";
@@ -42,13 +43,13 @@ export function SubmissionFilters({ submissions }: { submissions: Submission[] }
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 rounded-2xl border border-glass-border bg-glass-bg p-4 sm:flex-row sm:items-end">
-        <label className="flex flex-1 flex-col gap-2 text-xs font-mono uppercase tracking-[0.16em] text-muted-foreground">
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-end">
+        <label className="flex flex-1 flex-col gap-2 text-xs text-muted-foreground">
           Status
           <select
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
-            className="rounded-lg border border-glass-border bg-background px-3 py-2 text-sm normal-case tracking-normal text-foreground outline-none focus:border-primary"
+            className="rounded-lg border border-border bg-background px-3 py-2 text-sm normal-case tracking-normal text-foreground outline-none focus:border-primary"
           >
             {STATUS_OPTIONS.map((option) => (
               <option key={option} value={option}>
@@ -58,12 +59,12 @@ export function SubmissionFilters({ submissions }: { submissions: Submission[] }
           </select>
         </label>
 
-        <label className="flex flex-1 flex-col gap-2 text-xs font-mono uppercase tracking-[0.16em] text-muted-foreground">
+        <label className="flex flex-1 flex-col gap-2 text-xs text-muted-foreground">
           Form type
           <select
             value={formFilter}
             onChange={(event) => setFormFilter(event.target.value)}
-            className="rounded-lg border border-glass-border bg-background px-3 py-2 text-sm normal-case tracking-normal text-foreground outline-none focus:border-primary"
+            className="rounded-lg border border-border bg-background px-3 py-2 text-sm normal-case tracking-normal text-foreground outline-none focus:border-primary"
           >
             <option value="all">All form types</option>
             {formTypes.map((formType) => (
@@ -80,7 +81,7 @@ export function SubmissionFilters({ submissions }: { submissions: Submission[] }
       </div>
 
       {filteredSubmissions.length === 0 ? (
-        <div className="rounded-2xl border border-glass-border bg-glass-bg p-8 text-center text-sm text-muted-foreground">
+        <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
           No submissions match these filters.
         </div>
       ) : (
@@ -90,15 +91,15 @@ export function SubmissionFilters({ submissions }: { submissions: Submission[] }
           return (
             <article
               key={submission.id}
-              className="rounded-2xl border border-glass-border bg-glass-bg p-6 backdrop-blur-xl"
+              className="rounded-xl border border-border bg-card p-6"
             >
-              <div className="flex flex-col justify-between gap-4 border-b border-glass-border pb-4 sm:flex-row sm:items-start">
+              <div className="flex flex-col justify-between gap-4 border-b border-border pb-4 sm:flex-row sm:items-start">
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-[0.2em] text-primary">
+                  <p className="text-xs text-primary-ink">
                     {formatLabel(submission.form_type)}
                   </p>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    {new Date(submission.created_at).toLocaleString()}
+                    {new Date(submission.created_at).toLocaleString("en", { dateStyle: "medium", timeStyle: "short", timeZone: SITE_TIME_ZONE })}
                   </p>
                 </div>
                 <SubmissionStatusControl
@@ -109,8 +110,8 @@ export function SubmissionFilters({ submissions }: { submissions: Submission[] }
 
               <dl className="mt-5 grid gap-4 sm:grid-cols-2">
                 {Object.entries(payload).map(([key, value]) => (
-                  <div key={key} className="rounded-xl border border-glass-border/70 bg-background/30 p-3">
-                    <dt className="text-[10px] font-mono uppercase tracking-[0.16em] text-muted-foreground">
+                  <div key={key} className="rounded-xl border border-border bg-background/30 p-3">
+                    <dt className="text-xs text-muted-foreground">
                       {formatLabel(key)}
                     </dt>
                     <dd className="mt-1 whitespace-pre-wrap break-words text-sm text-foreground">

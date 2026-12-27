@@ -9,7 +9,7 @@
 -- ----------------------------------------------------------------------------
 INSERT INTO site_stats (key, label, value)
 VALUES
-  ('members_count', 'Community Members', 450),
+  ('members_count', 'Community Members', 700),
   ('events_count', 'Events', 6)
 ON CONFLICT (key) DO UPDATE SET
   label = EXCLUDED.label,
