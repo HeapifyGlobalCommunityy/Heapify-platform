@@ -1,15 +1,7 @@
 // lib/actions/challenges.ts
 // Server action for challenge submissions.
-// CRITICAL: user_id is always derived from the authenticated session
-// server-side. The client never sends a user_id - whatever the browser
-// sends is ignored. This is correct both now (no RLS on challenge_submissions)
-// and after RLS Change 1 is approved - genuine defence in depth.
-//
-// DB NOTE (no change made): Until RLS Change 1 is approved, a direct
-// Supabase REST call (bypassing this server action, e.g. via curl with
-// the anon key) can still insert a challenge_submission row with any
-// user_id. This server action is secure; the raw API is not yet. Flag
-// for DB team: see spec section 8, Change 1.
+// Writes go through the submit_challenge_entry() database function, which takes
+// the user from the session. Direct table writes are revoked (migration 012).
 
 "use server";
 
@@ -55,18 +47,25 @@ export async function submitChallengeEntry(
     return { success: false, error: "Invalid challenge." };
   }
 
-  // 3. Insert - user_id comes from session, never from the client
-  const { error: insertError } = await supabase
-    .from("challenge_submissions")
-    .insert({
-      challenge_id: challengeId,
-      user_id: user.id, // server-derived - this is the security guarantee
-      submission_url: submissionUrl.trim(),
-    });
+  // 3. Submit - the database derives the user from the session
+  const { data, error: submitError } = await supabase.rpc("submit_challenge_entry", {
+    p_challenge_id: challengeId,
+    p_url: submissionUrl.trim(),
+  });
 
-  if (insertError) {
-    console.error("[submitChallengeEntry] insert error:", insertError.message);
+  if (submitError) {
+    console.error("[submitChallengeEntry] rpc error:", submitError.message);
+    if (submitError.message.includes("closed")) {
+      return { success: false, error: "Submissions are closed for this challenge." };
+    }
+    if (submitError.message.includes("must start with http")) {
+      return { success: false, error: "The link must start with http:// or https://." };
+    }
     return { success: false, error: "Failed to submit. Please try again." };
+  }
+
+  if (data?.changed === false) {
+    return { success: false, error: "Your entry was already approved, so it can't be changed." };
   }
 
   return { success: true };
