@@ -40,11 +40,10 @@ export default async function NewEventPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SectionWrapper 
-        eyebrow="Admin & Lead Portal" 
+      <SectionWrapper page 
         title="Create New Event" 
         description="Schedule a new community event, workshop, or hackathon directly into the database."
-        className="pt-36 pb-12"
+        className="pb-12"
       >
         <div className="max-w-2xl mx-auto">
           <CreateEventForm />

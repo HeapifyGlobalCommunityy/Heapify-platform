@@ -88,8 +88,8 @@ export default async function ChapterLeadDashboard({ searchParams }: PageProps) 
   
   if (!supabase) {
     return (
-      <SectionWrapper eyebrow="Dashboard" title="Chapter Dashboard" className="pt-36">
-        <div className="rounded-[1.75rem] border border-yellow-500/30 bg-yellow-500/5 p-6 text-center backdrop-blur-xl">
+      <SectionWrapper page title="Chapter Dashboard">
+        <div className="rounded-xl border border-yellow-500/30 bg-yellow-500/5 p-6 text-center">
           <p className="text-yellow-500 font-semibold">Supabase is not configured.</p>
           <p className="text-sm text-muted-foreground mt-2">
             Please configure your Supabase environment variables to view the Chapter Lead Dashboard.
@@ -197,43 +197,42 @@ export default async function ChapterLeadDashboard({ searchParams }: PageProps) 
 
   return (
     <div className="min-h-screen bg-background">
-      <SectionWrapper 
-        eyebrow="Lead Portal" 
+      <SectionWrapper page 
         title={`${chapter.name} Chapter`} 
         description={`Chapter Dashboard for ${chapter.city ? `${chapter.city}, ` : ""}${chapter.country || ""}`}
-        className="pt-36 pb-8"
+        className="pb-8"
       >
         {/* Statistics Overview */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-10">
-          <div className="rounded-[1.5rem] border border-glass-border bg-glass-bg p-6 backdrop-blur-xl">
+          <div className="rounded-xl border border-border bg-card p-6">
             <div className="flex items-center gap-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary-ink">
                 <Users className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Total Members</p>
+                <p className="text-xs text-muted-foreground">Total Members</p>
                 <h4 className="font-display text-2xl font-bold mt-1">{members.length || chapter.member_count || 0}</h4>
               </div>
             </div>
           </div>
-          <div className="rounded-[1.5rem] border border-glass-border bg-glass-bg p-6 backdrop-blur-xl">
+          <div className="rounded-xl border border-border bg-card p-6">
             <div className="flex items-center gap-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary-ink">
                 <Calendar className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Events Hosted</p>
+                <p className="text-xs text-muted-foreground">Events Hosted</p>
                 <h4 className="font-display text-2xl font-bold mt-1">{events.length || 0}</h4>
               </div>
             </div>
           </div>
-          <div className="rounded-[1.5rem] border border-glass-border bg-glass-bg p-6 backdrop-blur-xl sm:col-span-2 lg:col-span-1">
+          <div className="rounded-xl border border-border bg-card p-6 sm:col-span-2 lg:col-span-1">
             <div className="flex items-center gap-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary-ink">
                 <Megaphone className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Announcements</p>
+                <p className="text-xs text-muted-foreground">Announcements</p>
                 <h4 className="font-display text-2xl font-bold mt-1">{announcements.length || 0}</h4>
               </div>
             </div>
@@ -251,10 +250,10 @@ export default async function ChapterLeadDashboard({ searchParams }: PageProps) 
           <div className="lg:col-span-7 space-y-8">
             
             {/* Announcements */}
-            <div className="rounded-[2rem] border border-glass-border bg-glass-bg p-6 backdrop-blur-xl">
+            <div className="rounded-xl border border-border bg-card p-6">
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-2">
-                  <Megaphone className="h-5 w-5 text-primary" />
+                  <Megaphone className="h-5 w-5 text-primary-ink" />
                   <h3 className="font-display text-xl font-semibold tracking-tight">Announcements</h3>
                 </div>
               </div>
@@ -268,10 +267,10 @@ export default async function ChapterLeadDashboard({ searchParams }: PageProps) 
                   />
                 ) : (
                   announcements.map((announcement) => (
-                    <div key={announcement.id} className="rounded-xl border border-glass-border bg-glass-bg/40 p-4">
+                    <div key={announcement.id} className="rounded-xl border border-border bg-card p-4">
                       <div className="flex justify-between items-start gap-2">
                         <h4 className="font-semibold text-sm text-foreground">{announcement.title}</h4>
-                        <span className="text-[10px] text-muted-foreground font-mono">
+                        <span className="text-xs text-muted-foreground">
                           {new Date(announcement.created_at).toLocaleDateString()}
                         </span>
                       </div>
@@ -287,13 +286,13 @@ export default async function ChapterLeadDashboard({ searchParams }: PageProps) 
             </div>
 
             {/* Events */}
-            <div className="rounded-[2rem] border border-glass-border bg-glass-bg p-6 backdrop-blur-xl">
+            <div className="rounded-xl border border-border bg-card p-6">
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-2">
-                  <Calendar className="h-5 w-5 text-primary" />
+                  <Calendar className="h-5 w-5 text-primary-ink" />
                   <h3 className="font-display text-xl font-semibold tracking-tight">Recent Events</h3>
                 </div>
-                <Button variant="ghost" size="sm" asChild className="border border-glass-border hover:bg-glass-bg text-xs">
+                <Button variant="ghost" size="sm" asChild className="border border-border hover:bg-card text-xs">
                   <Link href="/chapter/events/new">
                     + Create Event
                   </Link>
@@ -309,11 +308,11 @@ export default async function ChapterLeadDashboard({ searchParams }: PageProps) 
                   />
                 ) : (
                   events.map((event) => (
-                    <div key={event.id} className="flex items-center justify-between rounded-xl border border-glass-border bg-glass-bg/40 p-4 hover:border-primary/20 transition-all duration-200">
+                    <div key={event.id} className="flex items-center justify-between rounded-xl border border-border bg-card p-4 hover:border-foreground/40 transition-all duration-200">
                       <div>
-                        <div className="text-[10px] font-mono uppercase tracking-wider text-primary">{event.category}</div>
+                        <div className="text-xs text-primary-ink">{event.category}</div>
                         <h4 className="font-semibold text-sm text-foreground mt-1">{event.title}</h4>
-                        <div className="text-[11px] text-muted-foreground mt-1 flex items-center gap-2">
+                        <div className="text-xs text-muted-foreground mt-1 flex items-center gap-2">
                           <span>{new Date(event.start_at).toLocaleDateString()}</span>
                           {event.location && (
                             <>
@@ -324,12 +323,12 @@ export default async function ChapterLeadDashboard({ searchParams }: PageProps) 
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary uppercase">
+                        <span className="rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary-ink">
                           {event.status}
                         </span>
-                        <Button variant="ghost" size="sm" asChild className="h-8 w-8 p-0 hover:bg-glass-bg">
+                        <Button variant="ghost" size="sm" asChild className="h-8 w-8 p-0 hover:bg-card">
                           <Link href={`/chapter/events/${event.slug}/edit`}>
-                            <Edit className="h-4 w-4 text-muted-foreground hover:text-primary transition-colors" />
+                            <Edit className="h-4 w-4 text-muted-foreground hover:text-primary-ink transition-colors" />
                           </Link>
                         </Button>
                         <Button variant="ghost" size="sm" asChild className="h-8 w-8 p-0">
@@ -350,10 +349,10 @@ export default async function ChapterLeadDashboard({ searchParams }: PageProps) 
           <div className="lg:col-span-5 space-y-8">
             
             {/* Leaderboard */}
-            <div className="rounded-[2rem] border border-glass-border bg-glass-bg p-6 backdrop-blur-xl">
+            <div className="rounded-xl border border-border bg-card p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <Trophy className="h-5 w-5 text-primary" />
+                  <Trophy className="h-5 w-5 text-primary-ink" />
                   <h3 className="font-display text-xl font-semibold tracking-tight">Leaderboard</h3>
                 </div>
               </div>
@@ -361,17 +360,17 @@ export default async function ChapterLeadDashboard({ searchParams }: PageProps) 
               {/* Filters */}
               <div className="space-y-3 mb-6">
                 <div>
-                  <p className="text-[10px] font-mono uppercase text-muted-foreground mb-1">Category</p>
+                  <p className="text-xs text-muted-foreground mb-1">Category</p>
                   <div className="flex flex-wrap gap-1.5">
                     {CATEGORIES.map((cat) => (
                       <Link 
                         key={cat.id}
                         href={`/chapter?category=${cat.id}&period=${selectedPeriod}`}
                         className={cn(
-                          "rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors",
+                          "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
                           selectedCategory === cat.id 
-                            ? "border-primary/40 bg-primary/10 text-primary" 
-                            : "border-glass-border bg-glass-bg/50 text-muted-foreground hover:text-foreground"
+                            ? "border-primary/40 bg-primary/10 text-primary-ink" 
+                            : "border-border bg-card text-muted-foreground hover:text-foreground"
                         )}
                       >
                         {cat.label}
@@ -381,17 +380,17 @@ export default async function ChapterLeadDashboard({ searchParams }: PageProps) 
                 </div>
 
                 <div>
-                  <p className="text-[10px] font-mono uppercase text-muted-foreground mb-1">Period</p>
+                  <p className="text-xs text-muted-foreground mb-1">Period</p>
                   <div className="flex gap-1.5">
                     {PERIODS.map((per) => (
                       <Link 
                         key={per.id}
                         href={`/chapter?category=${selectedCategory}&period=${per.id}`}
                         className={cn(
-                          "rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors",
+                          "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
                           selectedPeriod === per.id 
-                            ? "border-primary/40 bg-primary/10 text-primary" 
-                            : "border-glass-border bg-glass-bg/50 text-muted-foreground hover:text-foreground"
+                            ? "border-primary/40 bg-primary/10 text-primary-ink" 
+                            : "border-border bg-card text-muted-foreground hover:text-foreground"
                         )}
                       >
                         {per.label}
@@ -420,15 +419,15 @@ export default async function ChapterLeadDashboard({ searchParams }: PageProps) 
                         key={entry.id} 
                         className={cn(
                           "flex items-center justify-between rounded-xl border p-3 transition-colors",
-                          isTop3 ? "border-primary/30 bg-primary/[0.03]" : "border-glass-border bg-glass-bg/40"
+                          isTop3 ? "border-primary/30 bg-primary/[0.03]" : "border-border bg-card"
                         )}
                       >
                         <div className="flex items-center gap-3">
-                          <span className={cn("font-mono text-xs font-semibold", isTop3 ? "text-primary" : "text-muted-foreground")}>
+                          <span className={cn("text-xs font-semibold", isTop3 ? "text-primary-ink" : "text-muted-foreground")}>
                             {String(index + 1).padStart(2, "0")}
                           </span>
                           {profile?.avatar_url ? (
-                            <div className="relative h-8 w-8 overflow-hidden rounded-full border border-glass-border">
+                            <div className="relative h-8 w-8 overflow-hidden rounded-full border border-border">
                               <SafeImage 
                                 src={profile.avatar_url} 
                                 alt={displayName} 
@@ -436,21 +435,21 @@ export default async function ChapterLeadDashboard({ searchParams }: PageProps) 
                                 height={32}
                                 className="h-full w-full object-cover"
                                 fallback={
-                                  <div className="h-full w-full bg-[radial-gradient(circle_at_top,rgba(255,122,0,0.32),transparent_70%)] flex items-center justify-center text-[10px] font-semibold">
+                                  <div className="h-full w-full bg-muted flex items-center justify-center text-xs font-semibold">
                                     {displayName.charAt(0).toUpperCase()}
                                   </div>
                                 }
                               />
                             </div>
                           ) : (
-                            <div className="h-8 w-8 rounded-full bg-[radial-gradient(circle_at_top,rgba(255,122,0,0.32),transparent_70%)] border border-glass-border flex items-center justify-center text-[10px] font-semibold">
+                            <div className="h-8 w-8 rounded-full bg-muted border border-border flex items-center justify-center text-xs font-semibold">
                               {displayName.charAt(0).toUpperCase()}
                             </div>
                           )}
                           <div>
                             <div className="font-semibold text-xs text-foreground line-clamp-1">{displayName}</div>
                             {profile?.role && (
-                              <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">
+                              <div className="text-xs text-muted-foreground mt-0.5">
                                 {profile.role}
                               </div>
                             )}
@@ -467,10 +466,10 @@ export default async function ChapterLeadDashboard({ searchParams }: PageProps) 
             </div>
 
             {/* Member Roster */}
-            <div className="rounded-[2rem] border border-glass-border bg-glass-bg p-6 backdrop-blur-xl">
+            <div className="rounded-xl border border-border bg-card p-6">
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-2">
-                  <Users className="h-5 w-5 text-primary" />
+                  <Users className="h-5 w-5 text-primary-ink" />
                   <h3 className="font-display text-xl font-semibold tracking-tight">Roster</h3>
                 </div>
               </div>
@@ -486,9 +485,9 @@ export default async function ChapterLeadDashboard({ searchParams }: PageProps) 
                   members.map((member) => {
                     const displayName = member.full_name || member.username || "Anonymous";
                     return (
-                      <div key={member.id} className="flex items-center gap-3 rounded-xl border border-glass-border bg-glass-bg/40 p-3">
+                      <div key={member.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
                         {member.avatar_url ? (
-                          <div className="relative h-8 w-8 overflow-hidden rounded-full border border-glass-border">
+                          <div className="relative h-8 w-8 overflow-hidden rounded-full border border-border">
                             <SafeImage 
                               src={member.avatar_url} 
                               alt={displayName} 
@@ -496,20 +495,20 @@ export default async function ChapterLeadDashboard({ searchParams }: PageProps) 
                               height={32}
                               className="h-full w-full object-cover"
                               fallback={
-                                <div className="h-full w-full bg-[radial-gradient(circle_at_top,rgba(255,122,0,0.32),transparent_70%)] flex items-center justify-center text-[10px] font-semibold">
+                                <div className="h-full w-full bg-muted flex items-center justify-center text-xs font-semibold">
                                   {displayName.charAt(0).toUpperCase()}
                                 </div>
                               }
                             />
                           </div>
                         ) : (
-                          <div className="h-8 w-8 rounded-full bg-[radial-gradient(circle_at_top,rgba(255,122,0,0.32),transparent_70%)] border border-glass-border flex items-center justify-center text-[10px] font-semibold">
+                          <div className="h-8 w-8 rounded-full bg-muted border border-border flex items-center justify-center text-xs font-semibold">
                             {displayName.charAt(0).toUpperCase()}
                           </div>
                         )}
                         <div>
                           <h4 className="font-semibold text-xs text-foreground">{displayName}</h4>
-                          <span className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5 block">
+                          <span className="text-xs text-muted-foreground mt-0.5 block">
                             {member.role}
                           </span>
                         </div>

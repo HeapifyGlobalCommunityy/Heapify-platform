@@ -46,11 +46,10 @@ export default async function EditEventPage({ params }: PageProps) {
 
   return (
     <div className="min-h-screen bg-background">
-      <SectionWrapper 
-        eyebrow="Lead Portal" 
+      <SectionWrapper page 
         title="Edit Event" 
         description={`Update details for ${event.title}`}
-        className="pt-36 pb-12"
+        className="pb-12"
       >
         <div className="max-w-2xl mx-auto">
           <EditEventForm event={event} />
