@@ -2,9 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── Typography Imports: Fraunces (Display) + Cormorant Garamond (Editorial Serif) + Inter (Sans) + JetBrains Mono ── */
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-
 @layer base {
   :root {
     /* ── Light Slate Gray + Vibrant Orange Palette ── */
@@ -18,8 +15,8 @@
     /* #151B24 */
     --muted: 220 14% 87%;
     /* #D6DDE6 soft cool gray for badges, sub-panels */
-    --muted-foreground: 220 12% 42%;
-    /* #5E6978 clear medium slate text */
+    --muted-foreground: 220 14% 36%;
+    /* medium slate text, AA on the canvas */
     --border: 220 14% 82%;
     /* #C5CFDC crisp architectural slate borders */
     --radius: 0.5rem;
@@ -28,27 +25,10 @@
     --glass-border: rgba(148, 163, 184, 0.28);
     --glass-bg: rgba(255, 255, 255, 0.88);
 
-    /* Hero overlays */
-    --hero-overlay-from: transparent;
-    --hero-overlay-mid: transparent;
-    --hero-overlay-to: transparent;
-
-    /* Animated canvas nodes */
-    --canvas-fill: rgba(0, 0, 0, 0.002);
-    --node-primary: rgba(255, 122, 0, 0.65);
-    --node-accent: rgba(100, 116, 139, 0.45);
-    --line-color: rgba(255, 122, 0, 0.10);
-
-    /* Background ambient layers */
-    --bg-top-glow: radial-gradient(ellipse 75% 45% at 50% -5%, rgba(255, 122, 0, 0.08), transparent 70%);
-    --bg-ambient: radial-gradient(circle at 85% 15%, rgba(255, 122, 0, 0.04), transparent 40%),
-      radial-gradient(circle at 12% 80%, rgba(148, 163, 184, 0.14), transparent 45%);
-
-    /* Typography */
-    --font-serif: 'Cormorant Garamond', Georgia, serif;
-    --font-display: 'Fraunces', Georgia, serif;
-    --font-body: 'Inter', system-ui, sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    /* Typography (loaded through next/font in app/layout.tsx) */
+    --font-display: var(--font-fraunces), Georgia, serif;
+    --font-body: var(--font-inter), system-ui, sans-serif;
+    --font-mono: var(--font-jetbrains-mono), monospace;
   }
 
   * {
@@ -76,11 +56,8 @@
     min-height: 100dvh;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-image:
-      var(--bg-top-glow),
-      var(--bg-ambient);
-    background-repeat: no-repeat;
     font-feature-settings: "rlig" 1, "calt" 1, "kern" 1;
+    font-variant-numeric: lining-nums;
   }
 
   /* Touch device optimizations for iOS Safari & Android Chrome */
@@ -95,6 +72,15 @@
     input, select, textarea {
       font-size: 16px !important;
     }
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid #B93C0B;
+    outline-offset: 3px;
   }
 
   ::selection {
@@ -122,255 +108,71 @@
 }
 
 @layer utilities {
-
-  /* ── Orange text gradient ── */
-  .text-glow {
-    background: linear-gradient(130deg, #FF7A00, #E8531A, #C4410A);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .text-glow-warm {
-    background: linear-gradient(130deg, #FF7A00, #FF9933);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  /* ── Editorial serif heading ── */
-  .font-editorial {
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    font-weight: 600;
-    font-style: italic;
-    letter-spacing: -0.02em;
-  }
-
-  .font-display-warm {
-    font-family: 'Fraunces', Georgia, serif;
-  }
-
-  /* ── Glass panels ── */
-  .glass-panel {
-    @apply border border-glass-border backdrop-blur-xl;
-    background: var(--glass-bg);
-  }
-
-  .glass-panel-strong {
-    @apply border border-glass-border backdrop-blur-2xl;
-    background: rgba(255, 255, 255, 0.95);
-    box-shadow: 0 8px 40px -16px rgba(15, 23, 42, 0.10),
-      inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  }
-
-  /* ── Ink underline effect ── */
-  .ink-underline {
-    position: relative;
-  }
-
-  .ink-underline::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    right: 0;
-    height: 1.5px;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .ink-underline:hover::after {
-    transform: scaleX(1);
-  }
-
-  /* ── Card hover ── */
-  .card-warm {
-    @apply rounded-2xl border bg-card transition-all duration-300;
-    border-color: hsl(var(--border));
-    box-shadow: 0 2px 12px -4px rgba(15, 23, 42, 0.06);
-  }
-
-  .card-warm:hover {
-    border-color: rgba(255, 122, 0, 0.40);
-    box-shadow: 0 12px 36px -12px rgba(255, 122, 0, 0.18),
-      0 2px 12px -4px rgba(15, 23, 42, 0.08);
-    transform: translateY(-3px);
-  }
-
-  /* ── Section divider ── */
-  .divider-warm {
-    height: 1px;
-    background: linear-gradient(to right, transparent, hsl(var(--border)), transparent);
-  }
-
-  /* ── Eyebrow label ── */
+  /* ── Small label ── */
   .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.28em;
-    color: hsl(var(--muted-foreground));
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
     font-weight: 500;
   }
 
-  /* ── Orange accent stroke ── */
-  .stroke-primary {
-    -webkit-text-stroke: 1px #FF7A00;
-    color: transparent;
+  /* ── Underline that draws in from the left on hover ── */
+  .ink-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0 1px;
+    transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s;
+  }
+
+  .ink-underline:hover,
+  .group:hover .ink-underline {
+    background-size: 100% 1px;
+  }
+
+  /* ── Tints a white PNG icon with the current text colour ── */
+  .icon-mask {
+    background-color: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
   }
 }
 
-/* ── Keyframe animations ── */
-@keyframes scroll-up {
-  0% {
-    transform: translateY(0);
-  }
-
-  100% {
-    transform: translateY(-33.333%);
-  }
+/* ── Route transition (see app/template.tsx) ── */
+@keyframes page-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-@keyframes scroll-down {
-  0% {
-    transform: translateY(-33.333%);
-  }
-
-  100% {
-    transform: translateY(0);
-  }
+@keyframes word-rise {
+  from { transform: translateY(115%); }
+  to { transform: translateY(0); }
 }
 
-@keyframes scroll-left {
-  0% {
-    transform: translateX(0);
-  }
-
-  100% {
-    transform: translateX(-33.333%);
-  }
+.word-rise {
+  animation: word-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes scroll-right {
-  0% {
-    transform: translateX(-33.333%);
-  }
-
-  100% {
-    transform: translateX(0);
-  }
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
 }
 
-@keyframes grain {
-
-  0%,
-  100% {
-    transform: translate(0, 0);
-  }
-
-  10% {
-    transform: translate(-1%, -2%);
-  }
-
-  30% {
-    transform: translate(2%, 1%);
-  }
-
-  50% {
-    transform: translate(-1%, 2%);
-  }
-
-  70% {
-    transform: translate(1%, -1%);
-  }
-
-  90% {
-    transform: translate(-2%, 1%);
-  }
+.rise-in {
+  animation: rise-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes float-up {
-  0% {
-    opacity: 0;
-    transform: translateY(24px) scale(0.97);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+.page-enter {
+  animation: page-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes shimmer {
-  0% {
-    background-position: -200% center;
-  }
-
-  100% {
-    background-position: 200% center;
-  }
-}
-
-.animate-scroll-up {
-  animation: scroll-up linear infinite;
-}
-
-.animate-scroll-down {
-  animation: scroll-down linear infinite;
-}
-
-.animate-scroll-left {
-  animation: scroll-left linear infinite;
-}
-
-.animate-scroll-right {
-  animation: scroll-right linear infinite;
-}
-
-.animate-float-up {
-  animation: float-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.shimmer-text {
-  background: linear-gradient(90deg, #FF7A00 0%, #FFA64D 50%, #FF7A00 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shimmer 3s linear infinite;
-}
-
-/* ── Grain texture overlay ── */
-.grain-overlay {
-  position: relative;
-}
-
-.grain-overlay::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.02;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  pointer-events: none;
-  z-index: 0;
-  animation: grain 0.5s steps(2) infinite;
-}
-
-/* ── Prefers reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
-
-  .animate-scroll-up,
-  .animate-scroll-down,
-  .animate-scroll-left,
-  .animate-scroll-right,
-  .shimmer-text,
-  .grain-overlay::before {
-    animation: none;
-  }
-
-  html {
-    scroll-behavior: auto;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
