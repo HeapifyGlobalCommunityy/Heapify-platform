@@ -70,6 +70,17 @@ function formatEventTime(dateStr: string): string {
   });
 }
 
+// The event form saves min_size/max_size; the registration UI reads minSize/maxSize.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function normalizeTeamConfig(raw: any) {
+  if (!raw) return null;
+  return {
+    minSize: raw.minSize ?? raw.min_size ?? raw.team_min ?? 1,
+    maxSize: raw.maxSize ?? raw.max_size ?? raw.team_max ?? 5,
+    allowSolo: raw.allowSolo ?? raw.solo_allowed ?? true,
+  };
+}
+
 export default async function EventDetailPage({
   params,
   searchParams,
@@ -234,7 +245,7 @@ export default async function EventDetailPage({
     bannerUrl: ev.banner_url || null,
     // Always normalize to null - never undefined - so RegistrationForm's
     // optional-chaining on teamConfig?.allowSolo never throws.
-    teamConfig: ev.team_config || null,
+    teamConfig: normalizeTeamConfig(ev.team_config),
     customQuestions: ev.custom_questions || [],
   };
 
