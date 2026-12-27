@@ -27,6 +27,7 @@ export function Navbar({ isChapterLead = false }: { isChapterLead?: boolean }) {
   const user = auth.user;
   const profile = auth.profile;
   const [canCreateEvents, setCanCreateEvents] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   const isProd =
     process.env.NEXT_PUBLIC_STAGE === "production" ||
@@ -47,6 +48,7 @@ export function Navbar({ isChapterLead = false }: { isChapterLead?: boolean }) {
 
   useEffect(() => {
     setMounted(true);
+    setIsAdmin(["core_team", "super_admin"].includes(profile?.role));
     if (
       profile &&
       (["core_team", "super_admin"].includes(profile.role) ||
@@ -158,7 +160,15 @@ export function Navbar({ isChapterLead = false }: { isChapterLead?: boolean }) {
             <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
               {mounted && user ? (
                 <>
-                  {canCreateEvents && (
+                  {isAdmin && (
+                    <Link
+                      href="/admin"
+                      className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex")}
+                    >
+                      Admin
+                    </Link>
+                  )}
+                  {canCreateEvents && !isAdmin && (
                     <Link
                       href="/chapter/events/new"
                       className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex")}
@@ -248,6 +258,11 @@ export function Navbar({ isChapterLead = false }: { isChapterLead?: boolean }) {
             <div className="pt-3 mt-3 border-t border-border/60 flex flex-col gap-2">
               {mounted && user ? (
                 <>
+                  {isAdmin && (
+                    <Link href="/admin" onClick={() => setOpen(false)} className="text-sm font-medium text-foreground/80 py-2.5 px-3.5 rounded-xl hover:bg-muted/50 hover:text-foreground transition-colors">
+                      Admin
+                    </Link>
+                  )}
                   {!isProd && (
                     <Link href="/dashboard" onClick={() => setOpen(false)} className="text-sm font-medium text-foreground/80 py-2.5 px-3.5 rounded-xl hover:bg-muted/50 hover:text-foreground transition-colors">
                       Dashboard

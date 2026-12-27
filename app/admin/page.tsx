@@ -3,7 +3,7 @@ import { requireRole } from "@/lib/auth/authorization";
 import { BentoCard, BentoGrid, CTAComponent, SectionWrapper } from "@/components/site/ui";
 import { getAdminEvents } from "@/lib/actions/events";
 import { getAdminSubmissions } from "@/lib/actions/admin-applications";
-import { Calendar, Inbox, Users, Building2, ShieldCheck, ArrowRight } from "lucide-react";
+import { Calendar, Inbox, Users, Building2, ShieldCheck, ArrowRight, FolderGit2, Share2 } from "lucide-react";
 
 export default async function AdminPage() {
   await requireRole(["core_team", "super_admin"]);
@@ -31,6 +31,20 @@ export default async function AdminPage() {
       icon: <Inbox className="h-5 w-5 text-primary-ink" />,
     },
     {
+      title: "Team",
+      description: "Add, edit, reorder, or remove people on the Team page, including each person's photo and links.",
+      href: "/admin/team",
+      badge: "Site content",
+      icon: <Users className="h-5 w-5 text-primary-ink" />,
+    },
+    {
+      title: "Social Links",
+      description: "Update the community's WhatsApp, Instagram, LinkedIn, and other links on the Social page and footer.",
+      href: "/admin/social",
+      badge: "Site content",
+      icon: <Share2 className="h-5 w-5 text-primary-ink" />,
+    },
+    {
       title: "Global Chapters",
       description: "Manage city & campus chapter leads, permissions, and member activity.",
       href: "/chapters",
@@ -42,7 +56,7 @@ export default async function AdminPage() {
       description: "Review open-source project submissions and contributor growth.",
       href: "/open-source",
       badge: "Projects",
-      icon: <Users className="h-5 w-5 text-primary-ink" />,
+      icon: <FolderGit2 className="h-5 w-5 text-primary-ink" />,
     },
   ];
 
