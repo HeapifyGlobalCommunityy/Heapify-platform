@@ -204,6 +204,15 @@ html[data-splash] .splash {
   to { opacity: 1; transform: none; }
 }
 
+/* The 404 shark swims in, then keeps drifting. */
+.shark-drift {
+  animation: shark-drift 5s ease-in-out 1.3s infinite alternate;
+}
+
+@keyframes shark-drift {
+  to { transform: translateY(-10px) rotate(-5deg); }
+}
+
 @keyframes splash-line {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
