@@ -57,10 +57,10 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   const resources = hasNextPage ? (fetchResults || []).slice(0, limit) : (fetchResults || []);
 
   return (
-    <SectionWrapper
+    <SectionWrapper page
       title={`${categoryTitle} Resources`}
       description={`Curated learning tracks, references, and deep-dives for ${categoryTitle.toLowerCase()}.`}
-      className="pt-40 pb-12 animate-fade-in"
+      className="pb-12"
     >
       <div className="mt-8">
         <CategoryResourcesClient
