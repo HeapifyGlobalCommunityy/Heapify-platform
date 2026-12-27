@@ -22,7 +22,7 @@ export default async function EditProfilePage() {
   const supabase = await createClient();
   if (!supabase) {
     return (
-      <SectionWrapper eyebrow="Profile" title="Not Configured" className="pt-36">
+      <SectionWrapper page title="Not Configured">
         <p className="text-sm text-muted-foreground">
           Supabase is not configured properly in this environment.
         </p>
@@ -39,7 +39,7 @@ export default async function EditProfilePage() {
 
   if (profileError || !profile) {
     return (
-      <SectionWrapper eyebrow="Profile" title="Profile not found" className="pt-36">
+      <SectionWrapper page title="Profile not found">
         <p className="text-sm text-muted-foreground">
           {profileError?.message ?? "Make sure your user profile exists before editing."}
         </p>

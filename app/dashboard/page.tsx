@@ -56,19 +56,19 @@ export default async function DashboardPage() {
       label: "Contribution Score",
       value: `${score} pts`,
       detail: score > 50 ? "Active contributor" : "Building momentum",
-      icon: <Trophy className="h-5 w-5 text-primary" />,
+      icon: <Trophy className="h-5 w-5 text-primary-ink" />,
     },
     {
       label: "Events Registered",
       value: eventsCount.toString(),
       detail: eventsCount > 0 ? "Upcoming & attended sessions" : "No registrations yet",
-      icon: <Calendar className="h-5 w-5 text-primary" />,
+      icon: <Calendar className="h-5 w-5 text-primary-ink" />,
     },
     {
       label: "Badges Earned",
       value: badgesCount.toString(),
       detail: badgesCount > 0 ? "Community achievements" : "Complete events to earn badges",
-      icon: <Award className="h-5 w-5 text-primary" />,
+      icon: <Award className="h-5 w-5 text-primary-ink" />,
     },
     {
       label: "Account Status",
@@ -76,7 +76,7 @@ export default async function DashboardPage() {
       detail: (Array.isArray(profile?.chapter) ? profile.chapter[0]?.name : (profile?.chapter as unknown as { name?: string } | undefined)?.name)
         ? `Member of ${Array.isArray(profile?.chapter) ? profile.chapter[0]?.name : (profile?.chapter as unknown as { name?: string })?.name}`
         : "Verified global builder",
-      icon: <ShieldCheck className="h-5 w-5 text-primary" />,
+      icon: <ShieldCheck className="h-5 w-5 text-primary-ink" />,
     },
   ];
 
@@ -84,23 +84,23 @@ export default async function DashboardPage() {
     <div className="pt-36 pb-20 space-y-12">
       {/* User Header / Hero */}
       <section className="px-6">
-        <div className="mx-auto max-w-6xl rounded-3xl border border-border/70 bg-card p-8 md:p-10 shadow-warm-lg">
+        <div className="mx-auto max-w-6xl rounded-xl border border-border bg-card p-8 md:p-10 shadow-warm-lg">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex items-center gap-5">
               {profile?.avatar_url ? (
                 <SafeImage
                   src={profile.avatar_url}
                   alt={displayName}
-                  className="h-20 w-20 rounded-2xl object-cover border border-glass-border shadow-[0_0_30px_rgba(255,122,0,0.2)]"
+                  className="h-20 w-20 rounded-xl object-cover border border-border"
                 />
               ) : (
-                <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-glass-border bg-primary/10 text-primary font-display font-bold text-2xl shadow-[0_0_30px_rgba(255,122,0,0.2)]">
+                <div className="flex h-20 w-20 items-center justify-center rounded-xl border border-border bg-primary/10 text-primary-ink font-display font-bold text-2xl">
                   {displayName.charAt(0).toUpperCase()}
                 </div>
               )}
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-glass-border bg-glass-bg px-3 py-0.5 text-xs text-primary font-mono uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-0.5 text-xs text-primary-ink">
                     <Sparkles className="h-3 w-3" /> {userRole.replace("_", " ")}
                   </span>
                   {profile?.chapter && (
@@ -141,8 +141,8 @@ export default async function DashboardPage() {
 
           {/* Social Links Bar if configured */}
           {(profile?.github_url || profile?.linkedin_url || profile?.twitter_url || profile?.website_url) && (
-            <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-glass-border pt-6 text-xs text-muted-foreground">
-              <span className="font-mono uppercase tracking-wider text-[10px]">Connected Accounts:</span>
+            <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-border pt-6 text-xs text-muted-foreground">
+              <span className="text-xs">Connected Accounts:</span>
               {profile.github_url && (
                 <a
                   href={profile.github_url}
@@ -189,7 +189,7 @@ export default async function DashboardPage() {
       </section>
 
       {/* Metrics Grid */}
-      <SectionWrapper eyebrow="Member Metrics" title="Activity Overview">
+      <SectionWrapper title="Activity Overview">
         <BentoGrid className="md:grid-cols-2 xl:grid-cols-4">
           {metrics.map((metric, index) => (
             <BentoCard key={metric.label} index={index} eyebrow={metric.label}>
@@ -207,7 +207,6 @@ export default async function DashboardPage() {
 
       {/* Event Registrations */}
       <SectionWrapper
-        eyebrow="My Schedule"
         title="Event Registrations"
         description="Your registered events and upcoming community sessions."
         action={{ label: "Explore all events", href: "/events", variant: "ghost" }}
@@ -220,11 +219,11 @@ export default async function DashboardPage() {
               return (
                 <div
                   key={reg.id}
-                  className="rounded-[1.5rem] border border-glass-border bg-glass-bg p-6 backdrop-blur-xl space-y-4 hover:-translate-y-1 transition-all duration-300 shadow-[0_8px_30px_-12px_rgba(0,0,0,0.06)]"
+                  className="rounded-xl border border-border bg-card p-6 space-y-4 transition-all duration-300"
                 >
-                  <div className="flex justify-between items-center text-xs font-mono">
-                    <span className="text-primary uppercase tracking-wider">{ev.category}</span>
-                    <span className="rounded-full bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-primary text-[10px] uppercase font-semibold">
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="text-primary-ink">{ev.category}</span>
+                    <span className="rounded-md bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-primary-ink text-xs font-semibold">
                       {reg.status}
                     </span>
                   </div>
@@ -236,7 +235,7 @@ export default async function DashboardPage() {
                       Start Date: {new Date(ev.start_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                     </p>
                   </div>
-                  <Button variant="ghost" asChild className="w-full justify-between mt-2 border border-glass-border">
+                  <Button variant="ghost" asChild className="w-full justify-between mt-2 border border-border">
                     <Link href={`/events/${ev.slug}`}>
                       View Details <ArrowRight className="h-4 w-4" />
                     </Link>
@@ -246,7 +245,7 @@ export default async function DashboardPage() {
             })}
           </div>
         ) : (
-          <div className="rounded-[1.5rem] border border-glass-border bg-glass-bg p-10 text-center space-y-4 mt-6">
+          <div className="rounded-xl border border-border bg-card p-10 text-center space-y-4 mt-6">
             <Calendar className="mx-auto h-10 w-10 text-muted-foreground" />
             <p className="font-display text-lg font-semibold text-foreground">No registered events yet</p>
             <p className="text-sm text-muted-foreground max-w-md mx-auto">
@@ -261,7 +260,6 @@ export default async function DashboardPage() {
 
       {/* Badges & Achievements Section */}
       <SectionWrapper
-        eyebrow="Achievements"
         title="Community Badges"
         description="Badges and recognition awarded for participation, hackathons, and contributions."
       >
@@ -273,15 +271,15 @@ export default async function DashboardPage() {
               return (
                 <div
                   key={b.id || idx}
-                  className="rounded-[1.5rem] border border-glass-border bg-glass-bg p-5 backdrop-blur-xl flex items-start gap-4"
+                  className="rounded-xl border border-border bg-card p-5 flex items-start gap-4"
                 >
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary font-bold">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary-ink font-bold">
                     <Award className="h-6 w-6" />
                   </div>
                   <div>
                     <h4 className="font-display text-sm font-semibold">{b.name}</h4>
                     <p className="mt-1 text-xs text-muted-foreground">{b.description || "Earned badge"}</p>
-                    <span className="mt-2 inline-block font-mono text-[10px] text-muted-foreground">
+                    <span className="mt-2 inline-block text-xs text-muted-foreground">
                       Awarded: {new Date(item.awarded_at).toLocaleDateString()}
                     </span>
                   </div>
@@ -290,7 +288,7 @@ export default async function DashboardPage() {
             })}
           </div>
         ) : (
-          <div className="rounded-[1.5rem] border border-glass-border bg-glass-bg p-8 text-center space-y-3 mt-6">
+          <div className="rounded-xl border border-border bg-card p-8 text-center space-y-3 mt-6">
             <Award className="mx-auto h-8 w-8 text-muted-foreground" />
             <p className="font-display text-base font-semibold text-foreground">No badges earned yet</p>
             <p className="text-xs text-muted-foreground max-w-sm mx-auto">

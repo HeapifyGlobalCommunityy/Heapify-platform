@@ -13,10 +13,10 @@ import { Button } from "@/components/ui/button";
 
 // Status pill colours
 const statusColour: Record<string, string> = {
-  upcoming: "border-primary/30 bg-primary/10 text-primary",
-  ongoing: "border-amber-500/30 bg-amber-500/10 text-amber-500",
-  completed: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
-  cancelled: "border-red-500/30 bg-red-500/10 text-red-500",
+  upcoming: "border-primary/30 bg-primary/10 text-primary-ink",
+  ongoing: "border-amber-500/30 bg-amber-500/10 text-amber-700",
+  completed: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700",
+  cancelled: "border-red-500/30 bg-red-500/10 text-red-700",
 };
 
 export interface EventHistoryRow {
@@ -61,8 +61,8 @@ export default function EventHistoryClient({ initialRows, hasMoreInitially, user
 
   if (rows.length === 0) {
     return (
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/30 p-10 text-center space-y-3">
-        <p className="font-display text-lg font-semibold text-white">No events in your history.</p>
+      <div className="rounded-xl border border-border bg-card p-10 text-center space-y-3">
+        <p className="font-display text-lg font-semibold text-foreground">No events in your history.</p>
         <p className="text-sm text-muted-foreground">Events you register for will appear here.</p>
         <Button variant="ghost" size="sm" asChild>
           <Link href="/events">
@@ -94,14 +94,14 @@ export default function EventHistoryClient({ initialRows, hasMoreInitially, user
         return (
           <div
             key={row.id}
-            className="flex items-center justify-between gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/30 px-5 py-4"
+            className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card px-5 py-4"
           >
             <div className="flex-1 min-w-0">
-              <div className="text-[11px] font-mono uppercase tracking-[0.24em] text-muted-foreground">
+              <div className="text-xs text-muted-foreground">
                 {ev.category}
               </div>
-              <div className="mt-1 font-semibold text-sm text-white truncate">{ev.title}</div>
-              <div className="mt-1 flex items-center gap-1.5 text-xs text-zinc-500">
+              <div className="mt-1 font-semibold text-sm text-foreground truncate">{ev.title}</div>
+              <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                 <CalendarDays className="h-3 w-3" />
                 {new Date(ev.start_at).toLocaleDateString("en-US", {
                   month: "short", day: "numeric", year: "numeric",
@@ -110,7 +110,7 @@ export default function EventHistoryClient({ initialRows, hasMoreInitially, user
             </div>
             <div className="flex items-center gap-3 shrink-0">
               <span
-                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium capitalize ${
+                className={`rounded-md border px-2.5 py-0.5 text-[11px] font-medium capitalize ${
                   statusColour[computedStatus] ?? statusColour.upcoming
                 }`}
               >
@@ -118,7 +118,7 @@ export default function EventHistoryClient({ initialRows, hasMoreInitially, user
               </span>
               <Link
                 href={`/events/${ev.slug}`}
-                className="text-primary hover:underline"
+                className="text-primary-ink hover:underline"
                 aria-label={`View ${ev.title}`}
               >
                 <ArrowRight className="h-4 w-4" />
