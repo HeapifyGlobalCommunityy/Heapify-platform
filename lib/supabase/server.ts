@@ -7,9 +7,6 @@ export async function createClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  console.log("URL:", supabaseUrl);
-  console.log("KEY:", supabaseKey ? "FOUND" : "NOT FOUND");
-
   const invalidUrl = !supabaseUrl || supabaseUrl.includes("your-project.supabase.co");
   const invalidKey = !supabaseKey || supabaseKey.includes("your-anon-key");
 
