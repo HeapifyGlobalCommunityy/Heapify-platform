@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowLeft, ArrowUp, Pencil, Trash2 } from "lucide-react";
@@ -50,6 +50,36 @@ export function SetupNotice() {
   );
 }
 
+export function SavedMessage({ children, href }: { children: string | null; href: string }) {
+  if (!children) return null;
+  return (
+    <p role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800">
+      {children}{" "}
+      <Link href={href} className="font-semibold underline underline-offset-4">View on site</Link>
+    </p>
+  );
+}
+
+/** Under an edited field: what the site shows now, so the admin can compare before updating. */
+export function CurrentValue({ saved, value }: { saved: string | undefined; value: string }) {
+  if (saved === undefined || saved === value) return null;
+  return (
+    <p className="break-words text-sm text-muted-foreground">
+      <span className="font-semibold">Current:</span> {saved || "empty"}
+    </p>
+  );
+}
+
+/** Brings a form that has just opened into view and puts the cursor in its first field. */
+export function useOpenedForm() {
+  const ref = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView({ block: "center" });
+    ref.current?.querySelector<HTMLElement>("input, select")?.focus({ preventScroll: true });
+  }, []);
+  return ref;
+}
+
 export function ErrorMessage({ children }: { children: string | null }) {
   if (!children) return null;
   return (
@@ -85,8 +115,15 @@ export function RowActions({
       <button type="button" className={iconButton} disabled={disabled || !onDown} onClick={onDown} aria-label={`Move ${name} down`} title="Move down">
         <ArrowDown className="h-4 w-4" />
       </button>
-      <button type="button" className={iconButton} disabled={disabled} onClick={onEdit} aria-label={`Edit ${name}`} title="Edit">
+      <button
+        type="button"
+        className="mx-1 inline-flex h-10 items-center gap-2 rounded-lg border border-foreground/20 px-3.5 text-sm font-semibold text-foreground transition-colors hover:border-foreground/50 hover:bg-muted disabled:pointer-events-none disabled:opacity-30"
+        disabled={disabled}
+        onClick={onEdit}
+        aria-label={`Edit ${name}`}
+      >
         <Pencil className="h-4 w-4" />
+        Edit
       </button>
       <button
         type="button"

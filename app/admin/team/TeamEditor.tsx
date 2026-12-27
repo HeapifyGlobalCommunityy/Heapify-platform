@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
-import { ErrorMessage, RowActions, useSave } from "@/app/admin/content-list";
+import { CurrentValue, ErrorMessage, RowActions, SavedMessage, useOpenedForm, useSave } from "@/app/admin/content-list";
 import { SocialIcon } from "@/components/site/social-icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,24 +16,42 @@ import type { TeamMember } from "@/lib/supabase/site-people";
 const field =
   "w-full rounded-lg border border-foreground/25 bg-card px-3.5 text-base focus-visible:border-primary-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary-ink";
 
-export function TeamEditor({ sections }: { sections: Array<{ title: string; members: TeamMember[] }> }) {
+export function TeamEditor({
+  sections,
+  openId,
+}: {
+  sections: Array<{ title: string; members: TeamMember[] }>;
+  /** Member to open for editing straight away, from the pencil on the public page. */
+  openId?: string;
+}) {
   // A member id, "new", or null when nothing is open
-  const [editing, setEditing] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(openId ?? null);
+  const [saved, setSaved] = useState<string | null>(null);
   const { pending, error, run } = useSave();
   const sectionNames = sections.map((section) => section.title);
+
+  const open = (id: string) => {
+    setSaved(null);
+    setEditing(id);
+  };
+  const close = (message?: string) => {
+    setSaved(message ?? null);
+    setEditing(null);
+  };
 
   return (
     <div className="mt-6 space-y-10">
       {editing === "new" ? (
-        <MemberForm sectionNames={sectionNames} onClose={() => setEditing(null)} />
+        <MemberForm sectionNames={sectionNames} onClose={close} />
       ) : (
-        <Button onClick={() => setEditing("new")}>
+        <Button onClick={() => open("new")}>
           <Plus className="h-4 w-4" />
           Add person
         </Button>
       )}
 
       <ErrorMessage>{error}</ErrorMessage>
+      <SavedMessage href="/team">{saved}</SavedMessage>
 
       {sections.map((section) => (
         <section key={section.title}>
@@ -45,7 +63,7 @@ export function TeamEditor({ sections }: { sections: Array<{ title: string; memb
               return (
                 <li key={member.id} className="p-4 sm:px-5">
                   {editing === member.id ? (
-                    <MemberForm member={member} sectionNames={sectionNames} onClose={() => setEditing(null)} />
+                    <MemberForm member={member} sectionNames={sectionNames} onClose={close} />
                   ) : (
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="min-w-0">
@@ -62,7 +80,7 @@ export function TeamEditor({ sections }: { sections: Array<{ title: string; memb
                         disabled={pending}
                         onUp={previous && (() => run(() => swapTeamMembers(member.id, previous.id)))}
                         onDown={next && (() => run(() => swapTeamMembers(member.id, next.id)))}
-                        onEdit={() => setEditing(member.id)}
+                        onEdit={() => open(member.id)}
                         onRemove={() => run(() => removeTeamMember(member.id))}
                       />
                     </div>
@@ -84,9 +102,9 @@ function MemberForm({
 }: {
   member?: TeamMember;
   sectionNames: string[];
-  onClose: () => void;
+  onClose: (message?: string) => void;
 }) {
-  const [values, setValues] = useState<MemberInput>({
+  const [initial] = useState<MemberInput>({
     display_name: member?.name ?? "",
     role: member?.role ?? "",
     section: member?.section ?? "",
@@ -94,6 +112,9 @@ function MemberForm({
     photo_url: member?.photoUrl ?? null,
     links: (member?.links as MemberInput["links"]) ?? [{ platform: "linkedin", url: "" }],
   });
+  const [values, setValues] = useState(initial);
+  const unchanged = JSON.stringify(values) === JSON.stringify(initial);
+  const formRef = useOpenedForm();
   const [uploading, setUploading] = useState(false);
   const { pending, error, setError, run } = useSave();
   const id = member?.id ?? "new";
@@ -117,25 +138,32 @@ function MemberForm({
 
   return (
     <form
+      ref={formRef}
       className="space-y-5 rounded-xl border border-border bg-card p-5 sm:p-6"
       onSubmit={(event) => {
         event.preventDefault();
         const links = values.links.filter((link) => link.url.trim());
-        run(() => saveTeamMember(member?.id ?? null, { ...values, links }), onClose);
+        run(() => saveTeamMember(member?.id ?? null, { ...values, links }), () =>
+          onClose(member ? `${values.display_name} updated.` : `${values.display_name} added.`)
+        );
       }}
     >
+      <h3 className="font-display text-xl font-medium text-foreground">{member ? `Edit ${member.name}` : "Add person"}</h3>
       <div className="grid gap-5 sm:grid-cols-3">
         <div className="space-y-1.5">
           <Label htmlFor={`${id}-name`}>Name</Label>
           <Input id={`${id}-name`} required maxLength={80} value={values.display_name} onChange={(e) => update({ display_name: e.target.value })} />
+          <CurrentValue saved={member?.name} value={values.display_name} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor={`${id}-role`}>Role</Label>
           <Input id={`${id}-role`} required maxLength={80} placeholder="Tech Lead" value={values.role} onChange={(e) => update({ role: e.target.value })} />
+          <CurrentValue saved={member?.role} value={values.role} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor={`${id}-section`}>Section</Label>
           <Input id={`${id}-section`} required maxLength={40} list={`${id}-sections`} placeholder="Pick one or type a new one" value={values.section} onChange={(e) => update({ section: e.target.value })} />
+          <CurrentValue saved={member?.section} value={values.section} />
           <datalist id={`${id}-sections`}>
             {sectionNames.map((name) => <option key={name} value={name} />)}
           </datalist>
@@ -145,6 +173,7 @@ function MemberForm({
       <div className="space-y-1.5">
         <Label htmlFor={`${id}-bio`}>Short bio</Label>
         <textarea id={`${id}-bio`} rows={3} maxLength={400} className={`${field} py-2.5`} value={values.bio} onChange={(e) => update({ bio: e.target.value })} />
+        <CurrentValue saved={member?.bio} value={values.bio} />
       </div>
 
       <div className="space-y-1.5">
@@ -185,8 +214,8 @@ function MemberForm({
       <ErrorMessage>{error}</ErrorMessage>
 
       <div className="flex gap-3">
-        <Button type="submit" disabled={pending || uploading}>{pending ? "Saving..." : "Save"}</Button>
-        <Button type="button" variant="ghost" disabled={pending} onClick={onClose}>Cancel</Button>
+        <Button type="submit" disabled={pending || uploading || unchanged}>{pending ? "Saving..." : member ? "Update" : "Add person"}</Button>
+        <Button type="button" variant="ghost" disabled={pending} onClick={() => onClose()}>Cancel</Button>
       </div>
     </form>
   );
